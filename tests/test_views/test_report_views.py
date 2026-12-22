@@ -174,6 +174,49 @@ class TestDownloadReportTemplateSelection(TestCase):
             self.assertNotIn("Download as PDF", html)
             self.assertNotIn("Download data as XLSX", html)
 
+    @freeze_time("2026-06-15 12:00:00")
+    def test_stage4_reports_omit_removed_system_fields_and_keep_corporate_services(self):
+        """Stage 4 reports omit System description, Ownership, and Hosting while keeping Corporate services used."""
+        Configuration.objects.get_or_create(
+            name="25/26 test",
+            defaults={
+                "config_data": {
+                    "current_assessment_period": "25/26",
+                    "assessment_period_end": "31 August 2026 11:59pm",
+                    "default_framework": "caf32",
+                }
+            },
+        )
+
+        for review in (self.peer_review, self.independent_review):
+            with self.subTest(review_type=review.assessment.review_type):
+                url = reverse("show-report", kwargs={"pk": review.id, "version": 1})
+                response = self.client.get(url)
+
+                self.assertEqual(response.status_code, 200)
+                for removed_text in (
+                    "System description",
+                    "It provides corporate services or functions required for day-to-day operations for example, payroll",
+                    "Ownership",
+                    "Another government organisation",
+                    "Hosting",
+                    "Hybrid",
+                ):
+                    self.assertNotContains(response, removed_text)
+
+                for retained_text in (
+                    "System name",
+                    "Test system",
+                    "Organisation",
+                    "Test Organisation",
+                    "Corporate services used",
+                    "Office productivity",
+                    "Review type",
+                    "CAF version",
+                    "Government CAF profile",
+                ):
+                    self.assertContains(response, retained_text)
+
 
 class TestDownloadExcelReportView(TestCase):
     """Tests for DownloadExcelReport view."""

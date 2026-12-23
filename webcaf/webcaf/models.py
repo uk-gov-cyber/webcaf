@@ -14,6 +14,7 @@ from django.db.models import (
     BooleanField,
     EmailField,
     F,
+    ForeignKey,
     Func,
     IntegerField,
     QuerySet,
@@ -1926,3 +1927,33 @@ class UserAssociation(models.Model):
 
     def __str__(self):
         return f"{self.backend_user} → {self.frontend_user}"
+
+
+class UserSystems(models.Model):
+    """
+    Establishes a bidirectional association between a user profile and a system.
+
+    Allows a user profile to be associated with a system.
+    """
+
+    user_profile = ForeignKey(
+        UserProfile,
+        on_delete=models.CASCADE,
+        related_name="assigned_systems",
+    )
+    system = ForeignKey(
+        System,
+        on_delete=models.CASCADE,
+        related_name="assigned_users",
+    )
+    created_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        related_name="created_user_systems",
+        null=True,
+    )
+    created_on = models.DateTimeField(auto_now_add=True)
+    history = HistoricalRecords()
+
+    class Meta:
+        unique_together = ("user_profile", "system")

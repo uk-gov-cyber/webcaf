@@ -99,6 +99,7 @@ from webcaf.webcaf.views.user_profiles import (
     CreateUserProfileView,
     RemoveUserProfileView,
     UserProfilesView,
+    UserProfileSystemsView,
     UserProfileView,
 )
 
@@ -201,6 +202,7 @@ urlpatterns = [
     path("create-or-skip-new-profile/", CreateOrSkipUserProfileView.as_view(), name="create-or-skip-new-profile"),
     path("edit-profile/<uuid:user_profile_uid>", UserProfileView.as_view(), name="edit-profile"),
     path("remove-profile/<uuid:user_profile_uid>", RemoveUserProfileView.as_view(), name="remove-profile"),
+    path("manage-systems/<uuid:user_profile_uid>", UserProfileSystemsView.as_view(), name="manage-systems"),
     path("view-profiles/", UserProfilesView.as_view(), name="view-profiles"),
     # Public pages
     path("public/data-usage-policy/", TemplateView.as_view(template_name="data-policy.html"), name="data-usage-policy"),

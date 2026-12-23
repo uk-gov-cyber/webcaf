@@ -10,6 +10,7 @@ from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
 from django.views.generic import FormView, TemplateView
 
+from webcaf.webcaf.models import Configuration
 from webcaf.webcaf.utils.session import SessionUtil
 
 
@@ -20,6 +21,12 @@ class Index(TemplateView):
     """
 
     template_name = "index.html"
+
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        context = super().get_context_data(**kwargs)
+        config = Configuration.objects.get_default_config()
+        context["caf_version"] = config.get_default_framework_version() if config else None
+        return context
 
 
 class AssessmentNotSelectedException(Exception):

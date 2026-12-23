@@ -3,8 +3,11 @@ import logging
 from django import forms
 from django.contrib.auth.models import User
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import transaction
+from django.db.models import Prefetch
+from django.utils.html import format_html
 
-from webcaf.webcaf.models import UserProfile
+from webcaf.webcaf.models import Assessment, System, UserProfile, UserSystems
 from webcaf.webcaf.utils import mask_email
 
 
@@ -111,3 +114,102 @@ class UserProfileForm(forms.ModelForm):
         )
         self.logger.info(mask_email(log_message))
         return super().save(commit)
+
+
+class SystemMultipleChoiceField(forms.ModelMultipleChoiceField):
+    def label_from_instance(self, obj):
+
+        latest_assessment = obj.latest_assessments[0] if obj.latest_assessments else None
+
+        if latest_assessment:
+            assessment_info = (
+                f"Last assessment: "
+                f"status: {latest_assessment.get_status_display()} "
+                f"period: {latest_assessment.assessment_period} "
+                f"created on: ({latest_assessment.created_on:%d %b %Y})"
+            )
+        else:
+            assessment_info = "No assessments yet"
+
+        return format_html(
+            '<span class="govuk-!-font-weight-bold">{}</span>'
+            '<span class="govuk-hint govuk-!-font-size-16 '
+            'govuk-!-margin-bottom-0 govuk-!-display-block">{}</span>',
+            obj.name,
+            assessment_info,
+        )
+
+
+class UserSystemsForm(forms.ModelForm):
+    """
+    Form for managing the systems assigned to a user profile.
+    """
+
+    systems = SystemMultipleChoiceField(
+        queryset=System.objects.none(),
+        required=False,
+        to_field_name="uid",
+        widget=forms.CheckboxSelectMultiple(
+            attrs={
+                "class": "govuk-checkboxes__input",
+            },
+        ),
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.user_profile = self.instance
+
+        # Retrieve the latest assessments for each system
+        assessment_queryset = Assessment.objects.order_by("-created_on")
+
+        # Restrict available systems to the user's organisation
+        self.fields["systems"].queryset = (
+            System.objects.filter(organisation=self.instance.organisation)
+            .prefetch_related(
+                Prefetch(
+                    "assessments",
+                    queryset=assessment_queryset,
+                    to_attr="latest_assessments",
+                )
+            )
+            .order_by("name")
+        )
+
+        # Preselect systems already assigned to this user
+        if self.instance.pk:
+            self.fields["systems"].initial = UserSystems.objects.filter(user_profile=self.instance).values_list(
+                "system__uid",
+                flat=True,
+            )
+
+    @transaction.atomic
+    def save(self, commit=True, created_by=None):
+        user_profile = super().save(commit=commit)
+
+        if commit:
+            selected_systems = self.cleaned_data["systems"]
+
+            allowed_systems = self.fields["systems"].queryset
+
+            # Remove systems that have been deselected
+            UserSystems.objects.filter(
+                user_profile=user_profile,
+                system__in=allowed_systems,
+            ).exclude(system__in=selected_systems).delete()
+
+            # Create new system assignments
+            for system in selected_systems:
+                UserSystems.objects.get_or_create(
+                    user_profile=user_profile,
+                    system=system,
+                    defaults={
+                        "created_by": created_by,
+                    },
+                )
+
+        return user_profile
+
+    class Meta:
+        model = UserProfile
+        fields: list[str] = []

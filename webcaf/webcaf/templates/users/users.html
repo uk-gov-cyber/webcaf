@@ -45,10 +45,15 @@
                                    class="govuk-link govuk-link--no-visited-state">
                                     Change
                                 </a> |
-                                <a href="{% url 'remove-profile' user_profile_uid=user_profile.uid %}"
+                                <a href="{% url 'manage-systems' user_profile_uid=user_profile.uid %}"
                                    class="govuk-link govuk-link--no-visited-state">
-                                    Remove
+                                    Manage systems
                                 </a>
+                              |
+                              <a href="{% url 'remove-profile' user_profile_uid=user_profile.uid %}"
+                                 class="govuk-link govuk-link--no-visited-state">
+                                Remove
+                              </a>
                             {% endif %}
                         </td>
                     </tr>

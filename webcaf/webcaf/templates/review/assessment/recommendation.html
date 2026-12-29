@@ -7,7 +7,7 @@
     <div class="govuk-grid-row">
         {% get_review_completed_percentage object as percentage %}
         {% include "partials/progress_indicator.html" with percentage=percentage %}
-        <div class="govuk-grid-column-three-quarters">
+        <div class="govuk-grid-column-full">
             {% if form.non_form_errors or form.errors|filter_empty %}
                 <div class="govuk-error-summary" aria-labelledby="error-summary-title" role="alert" tabindex="-1">
                     <h2 class="govuk-error-summary__title" id="error-summary-title">
@@ -48,11 +48,11 @@
                 </p>
             {% endif %}
             <p class="govuk-body">Use the <a class="govuk-link"
-                                             {% if object.assessment.review_type == 'peer_review' %}
+                    {% if object.assessment.review_type == 'peer_review' %}
                                              href="https://www.security.gov.uk/policy-and-guidance/govassure/govassure-guidance/stage-4-complete-a-peer-review-using-webcaf"
-                                             {% else %}
+                    {% else %}
                                              href="https://www.security.gov.uk/policy-and-guidance/govassure/stage-4-independent-assurance-review/"
-                                             {% endif %}
+                    {% endif %}
                                              target="_blank">stage 4 guidance (opens in new tab)
             </a> to support you.</p>
 
@@ -63,67 +63,87 @@
                 {{ preview_form.preview_status }}
                 <div id="form-container">
                     {% for form_ in form %}
-                        <div class="govuk-form-group {% if form_.DELETE.value %} govuk-visually-hidden {% endif %}"
-                             id="recommendation-container_{{ forloop.counter0 }}">
-                            {% if form_.DELETE.value %}
-                                <input type="hidden" name="{{ form_.DELETE.html_name }}"
-                                       class="delete_indicator"
-                                       value="{{ form_.DELETE.value }}">
-                            {% endif %}
-                            <h2 class="govuk-heading-m recommendation_title">
-                                Recommendation {{ forloop.counter0|add:1 }}
-                            </h2>
-                            <div class="govuk-character-count title_count govuk-form-group {% if form_.title.errors %}govuk-form-group--error{% endif %} {% if object.assessment.review_type == 'peer_review' %} govuk-visually-hidden{% endif %}"
-                                 data-module="govuk-character-count"
-                                 data-maxwords="{{ form_.title.field.widget.attrs.max_words }}">
-                                <label class="govuk-label"
-                                       for="id_form-{{ forloop.counter0 }}-title">{{ form_.title.label }}</label>
-                                <textarea class="govuk-textarea govuk-js-character-count"
-                                          name="{{ form_.title.html_name }}" cols="40" rows="3"
-                                          id="id_form-{{ forloop.counter0 }}-title">{{ form_.title.value|default:"" }}</textarea>
-                                <div id="id_form-{{ forloop.counter0 }}-title-info"
-                                     class="govuk-hint govuk-character-count__message">You can
-                                    enter up to {{ form_.title.field.widget.attrs.max_words }} words
-                                </div>
-                            </div>
-                            <div data-module="govuk-character-count"
-                                 data-maxwords="{{ form_.text.field.widget.attrs.max_words }}"
-                                 class="govuk-character-count text_count govuk-form-group {% if form_.text.errors %}govuk-form-group--error{% endif %}">
-                                {% if object.assessment.review_type != 'peer_review' %}
-                                    <label class="govuk-label"
-                                           for="id_form-{{ forloop.counter0 }}-text">
-                                        Recommendation details. If appropriate, you should use language from the
-                                        relevant
-                                        <abbr title="indicator of good practice">IGP</abbr>(s).
-                                    </label>
+                        <div class="govuk-summary-card">
+                            <div class="govuk-form-group {% if form_.DELETE.value %} govuk-visually-hidden {% endif %}"
+                                 id="recommendation-container_{{ forloop.counter0 }}">
+                                {% if form_.DELETE.value %}
+                                    <input type="hidden" name="{{ form_.DELETE.html_name }}"
+                                           class="delete_indicator"
+                                           value="{{ form_.DELETE.value }}">
                                 {% endif %}
-                                <textarea class="govuk-textarea govuk-js-character-count"
-                                          autocomplete="off"
-                                          name="{{ form_.text.html_name }}" cols="40" rows="5"
-                                          id="id_form-{{ forloop.counter0 }}-text">{{ form_.text.value|default:"" }}</textarea>
-                                <div id="id_form-{{ forloop.counter0 }}-text-info"
-                                     class="govuk-hint govuk-character-count__message">You can
-                                    enter up to
-                                    {{ form_.text.field.widget.attrs.max_words }} words
+                                <div class="govuk-summary-card__title-wrapper">
+                                    <h2 class="govuk-heading-m recommendation_title">
+                                        Risk {{ forloop.counter0|add:1 }}
+                                    </h2>
+                                    <ul class="govuk-summary-card__actions">
+                                        <li class="govuk-summary-card__action">
+                                            <button type="button" class="govuk-link govuk-button--text remove-button"
+                                                    data-module="govuk-button"
+                                                    {% if not object.can_edit %} disabled="disabled"
+                                                    aria-disabled="true"  {% endif %}
+                                                    data-idx="{{ forloop.counter0 }}"
+                                                    data-name="{{ form_.DELETE.html_name }}">
+                                                Remove
+                                            </button>
+                                        </li>
+                                    </ul>
                                 </div>
+                                <div class="govuk-summary-card__content">
+                                    <div class="govuk-character-count title_count risk_content govuk-form-group {% if form_.title.errors %}govuk-form-group--error{% endif %} {% if object.assessment.review_type == 'peer_review' %} govuk-visually-hidden{% endif %}"
+                                         data-module="govuk-character-count"
+                                         data-maxwords="{{ form_.title.field.widget.attrs.max_words }}">
+                                        <label class="govuk-label"
+                                               for="id_form-{{ forloop.counter0 }}-title">{{ form_.title.label }}</label>
+                                        <textarea class="govuk-textarea govuk-js-character-count risk_text"
+                                                  name="{{ form_.title.html_name }}" cols="40" rows="3"
+                                                  id="id_form-{{ forloop.counter0 }}-title">{{ form_.title.value|default:"" }}</textarea>
+                                        <div id="id_form-{{ forloop.counter0 }}-title-info"
+                                             class="govuk-hint govuk-character-count__message">You can
+                                            enter up to {{ form_.title.field.widget.attrs.max_words }} words
+                                        </div>
+                                    </div>
+                                    <hr class="govuk-section-break govuk-section-break--visible govuk-section-break--l">
+                                    <div data-module="govuk-character-count"
+                                         data-maxwords="{{ form_.text.field.widget.attrs.max_words }}"
+                                         class="govuk-character-count text_count recommendation_content govuk-form-group {% if form_.text.errors %}govuk-form-group--error{% endif %}">
+                                        {% if object.assessment.review_type != 'peer_review' %}
+                                            <label class="govuk-label"
+                                                   for="id_form-{{ forloop.counter0 }}-text">
+                                                Recommendation details. If appropriate, you should use language from the
+                                                relevant
+                                                <abbr title="indicator of good practice">IGP</abbr>(s).
+                                            </label>
+                                        {% endif %}
+                                        <textarea class="govuk-textarea govuk-js-character-count recommendation_text"
+                                                  autocomplete="off"
+                                                  name="{{ form_.text.html_name }}" cols="40" rows="5"
+                                                  id="id_form-{{ forloop.counter0 }}-text">{{ form_.text.value|default:"" }}</textarea>
+                                        <div id="id_form-{{ forloop.counter0 }}-text-info"
+                                             class="govuk-hint govuk-character-count__message">You can
+                                            enter up to
+                                            {{ form_.text.field.widget.attrs.max_words }} words
+                                        </div>
+                                    </div>
+                                    <hr class="govuk-section-break govuk-section-break--visible govuk-section-break--l">
+                                    <button type="button" class="govuk-button govuk-button--secondary add-recommendation-button"
+                                            data-module="govuk-button"
+                                            {% if not object.can_edit %} disabled="disabled"
+                                            aria-disabled="true"  {% endif %}
+                                    >
+                                        Add another recommendation
+                                    </button>
+                                </div>
+
                             </div>
-                            <br/>
-                            <button type="button" class="govuk-button govuk-button--secondary remove-button"
-                                    data-module="govuk-button"
-                                    {% if not object.can_edit %} disabled="disabled" aria-disabled="true"  {% endif %}
-                                    data-idx="{{ forloop.counter0 }}"
-                                    data-name="{{ form_.DELETE.html_name }}">
-                                Remove
-                            </button>
-                            <hr class="govuk-section-break govuk-section-break--visible govuk-section-break--l">
                         </div>
+
                     {% endfor %}
                 </div>
                 <button type="button" class="govuk-button govuk-button--secondary" data-module="govuk-button"
                         {% if not object.can_edit %} disabled="disabled" aria-disabled="true"  {% endif %}
-                        id="add-recommendation-button"
+                        id="add-risk-button"
                 >
-                    Add another recommendation
+                    Add another risk
                 </button>
                 <br/>
                 <button type="submit" class="govuk-button" data-module="govuk-button"
@@ -135,13 +155,26 @@
         </div>
     </div>
     <div class="govuk-form-group govuk-visually-hidden" id="recommendation-container_--counter--">
-        <h2 class="govuk-heading-m recommendation_title">Recommendation --counter-plus-one--</h2>
-        <div class="govuk-character-count title_count govuk-form-group {% if object.assessment.review_type == 'peer_review' %} govuk-visually-hidden{% endif %}"
+        <div class="govuk-summary-card__title-wrapper">
+            <h2 class="govuk-heading-m recommendation_title">Risk --counter-plus-one--</h2>
+            <ul class="govuk-summary-card__actions">
+                <li class="govuk-summary-card__action">
+                    <button type="button" class="govuk-link govuk-button--text remove-button"
+                            data-module="govuk-button"
+                            {% if not object.can_edit %} disabled="disabled" aria-disabled="true"  {% endif %}
+                            data-idx="{{ forloop.counter0 }}"
+                            data-name="{{ form_.DELETE.html_name }}">
+                        Remove
+                    </button>
+                </li>
+            </ul>
+        </div>
+        <div class="govuk-character-count title_count govuk-form-group risk_content {% if object.assessment.review_type == 'peer_review' %} govuk-visually-hidden{% endif %}"
              id="id_form---counter---title-container"
-             data-maxwords="{% if object.assessment.review_type == 'peer_review' %}100{% else %}250{% endif %}">
+             data-maxwords="{% if object.assessment.review_type == 'peer_review' %}100{% else %}200{% endif %}">
             <label class="govuk-label"
                    for="id_form---counter---title">Risk</label>
-            <textarea class="govuk-textarea govuk-js-character-count"
+            <textarea class="govuk-textarea govuk-js-character-count risk_text "
                       name="form---counter---title"
                       id="id_form---counter---title"
                       autocomplete="off"
@@ -149,13 +182,13 @@
             ></textarea>
             <div id="id_form---counter---title-info"
                  class="govuk-hint govuk-character-count__message">You can
-                enter up to {% if object.assessment.review_type == 'peer_review' %}100{% else %}250{% endif %} words
+                enter up to {% if object.assessment.review_type == 'peer_review' %}100{% else %}200{% endif %} words
             </div>
         </div>
-        <div class="govuk-character-count text_count govuk-form-group"
+        <div class="govuk-character-count text_count govuk-form-group recommendation_content "
              id="id_form---counter---text-container"
                 {#Had to hardcode the value here as we dont have a form instance access#}
-             data-maxwords="{% if object.assessment.review_type == 'peer_review' %}100{% else %}750{% endif %}">
+             data-maxwords="{% if object.assessment.review_type == 'peer_review' %}100{% else %}200{% endif %}">
 
             <label class="govuk-label {% if object.assessment.review_type == 'peer_review' %}govuk-visually-hidden{% endif %}"
                    for="id_form---counter---text">
@@ -163,12 +196,12 @@
                 <abbr title="indicator of good practice">IGP</abbr>(s).
             </label>
 
-            <textarea class="govuk-textarea govuk-js-character-count"
+            <textarea class="govuk-textarea govuk-js-character-count recommendation_text "
                       name="form---counter---text" cols="40" rows="5"
                       id="id_form---counter---text"></textarea>
             <div id="id_form---counter---text-info"
                  class="govuk-hint govuk-character-count__message">You can
-                enter up to {% if object.assessment.review_type == 'peer_review' %}100{% else %}750{% endif %} words
+                enter up to {% if object.assessment.review_type == 'peer_review' %}100{% else %}200{% endif %} words
             </div>
         </div>
         <br/>
@@ -186,7 +219,7 @@
         function reNumber() {
             document.querySelectorAll('div.govuk-form-group:not(.govuk-visually-hidden)[id^="recommendation-container_"]')
                 .forEach((parentDiv, index) => {
-                    parentDiv.querySelector(".recommendation_title").textContent = `Recommendation ${index + 1}`;
+                    parentDiv.querySelector(".recommendation_title").textContent = `Risk ${index + 1}`;
                 })
         }
 
@@ -209,18 +242,17 @@
         }
 
         document.querySelectorAll(".remove-button").forEach(button => button.addEventListener("click", deleteRecommendationHandler()))
-        const button = document.getElementById("add-recommendation-button");
-        button.addEventListener("click", e => {
-            e.preventDefault();
+        const risk_button = document.getElementById("add-risk-button");
+        const recommendation_buttons = document.querySelectorAll(".add-recommendation-button");
 
+        function prepare_template() {
             const total_forms = document.getElementById("id_form-TOTAL_FORMS");
             const template = document.getElementById("recommendation-container_--counter--");
             const clone = template.cloneNode(true);
-            clone.classList.remove("govuk-visually-hidden");
 
             // Update IDs and text individually instead of innerHTML replacement
             clone.id = `recommendation-container_${total_forms.value}`;
-            clone.querySelector("h2").textContent = `Recommendation ${parseInt(total_forms.value) + 1}`;
+            clone.querySelector("h2").textContent = `Risk ${parseInt(total_forms.value) + 1}`;
             clone.querySelector("label[for^='id_form---counter---title']").setAttribute("for", `id_form-${total_forms.value}-title`);
 
             const titleContainer = clone.querySelector(".title_count");
@@ -261,6 +293,30 @@
             init_char_count(titleContainer);
 
             total_forms.value = parseInt(total_forms.value) + 1;
+            {#reNumber();#}
+            return clone;
+        }
+        recommendation_buttons.forEach(button => {
+            button.addEventListener("click", e => {
+                e.preventDefault();
+                the_element = prepare_template()
+                const titleWrapper = the_element.querySelector('.govuk-summary-card__title-wrapper');
+                const riskContent = the_element.querySelector('.risk_content');
+                const riskText = the_element.querySelector('.risk_text');
+
+                {#Hide the title as we dont use that and we display it under the same risk#}
+                titleWrapper.classList.add("govuk-visually-hidden");
+                riskContent.classList.add("govuk-visually-hidden");
+                the_element.classList.remove("govuk-visually-hidden");
+                riskText.textContent = button.parentElement.querySelector('.risk_text').textContent
+                button.insertAdjacentElement("beforebegin", the_element)
+                reNumber();
+            });
+        });
+        risk_button.addEventListener("click", e => {
+            e.preventDefault();
+            the_element = prepare_template()
+            the_element.classList.remove("govuk-visually-hidden");
             reNumber();
         });
         reNumber();

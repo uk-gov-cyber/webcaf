@@ -6,12 +6,12 @@
 {% block content %}
     {% if not pdf_printing %}
         <div class="govuk-button-group no_print">
-            <a href="{% url 'download-report' pk=object_version.id version=version %}" target="_blank"
+            <a href="{% url 'download-report' review_id=object_version.uid version=version %}" target="_blank"
                class="govuk-button govuk-button--secondary"
                data-module="govuk-button">
                 Download as PDF
             </a>
-            <a href="{% url 'download-excel-report' pk=object_version.id version=version %}" target="_blank"
+            <a href="{% url 'download-excel-report' review_id=object_version.uid version=version %}" target="_blank"
                class="govuk-button govuk-button--secondary"
                data-module="govuk-button">
                 Download data as XLSX

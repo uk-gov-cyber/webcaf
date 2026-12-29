@@ -77,7 +77,7 @@
                                     <br/>
                                     {% current_user_can_view_review current_profile as can_view_reviews %}
                                     {% if can_view_reviews %}
-                                        <a href="{% url 'show-report' pk=tip.review.id version=tip.review.current_version_number %}"
+                                        <a href="{% url 'show-report' review_id=tip.review.uid version=tip.review.current_version_number %}"
                                            class="govuk-link"
                                            target="_blank"
                                            title="View final {% if tip.review.assessment.review_type == 'peer_review' %}Peer Review report{% else %}IARR{% endif %} report">View

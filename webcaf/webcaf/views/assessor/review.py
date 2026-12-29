@@ -146,7 +146,7 @@ class FinaliseReview(BaseReviewMixin, UpdateView):
                 "text": "My account",
             },
             {
-                "url": reverse("review-history", kwargs={"pk": self.object.id}),
+                "url": reverse("review-history", kwargs={"review_id": self.object.uid}),
                 "text": "Report history",
             },
             {
@@ -205,7 +205,7 @@ class FinaliseReview(BaseReviewMixin, UpdateView):
             self.logger.info("GOV.UK Notify: No template ID provided for review ready email")
 
     def get_success_url(self):
-        return reverse("review-history", kwargs={"pk": self.object.id})
+        return reverse("review-history", kwargs={"review_id": self.object.uid})
 
 
 class ReopenReviewView(BaseReviewMixin, UpdateView):
@@ -222,7 +222,7 @@ class ReopenReviewView(BaseReviewMixin, UpdateView):
                 "text": "My account",
             },
             {
-                "url": reverse("review-history", kwargs={"pk": self.object.id}),
+                "url": reverse("review-history", kwargs={"review_id": self.object.uid}),
                 "text": "Report history",
             },
             {
@@ -239,7 +239,7 @@ class ReopenReviewView(BaseReviewMixin, UpdateView):
         return super().form_valid(form)
 
     def get_success_url(self):
-        return reverse("edit-review", kwargs={"pk": self.object.id})
+        return reverse("edit-review", kwargs={"review_id": self.object.uid})
 
 
 DetailEntry = namedtuple("DetailEntry", ["name", "value", "can_update"])
@@ -286,7 +286,7 @@ class SystemAndScopeView(BaseReviewMixin, UpdateView):
     logger = logging.getLogger("SystemAndScopeView")
 
     def get_success_url(self):
-        return reverse("edit-review", kwargs={"pk": self.object.id})
+        return reverse("edit-review", kwargs={"review_id": self.object.uid})
 
     def get_context_data(self, **kwargs):
         data = super().get_context_data(**kwargs)
@@ -300,7 +300,7 @@ class SystemAndScopeView(BaseReviewMixin, UpdateView):
                 "text": "My account",
             },
             {
-                "url": reverse("edit-review", kwargs={"pk": self.object.id}),
+                "url": reverse("edit-review", kwargs={"review_id": self.object.uid}),
                 "text": "Edit draft review",
             },
             {
@@ -410,7 +410,7 @@ class EditReviewSystemView(BaseReviewMixin, UpdateView):
                 SessionUtil.get_current_user_profile(self.request),  # type: ignore
                 configuration=Configuration.objects.get_default_config(),
             )
-            .filter(id=self.kwargs["pk"])
+            .filter(uid=self.kwargs["review_id"])
             .get()
             .assessment.system
         )
@@ -419,7 +419,7 @@ class EditReviewSystemView(BaseReviewMixin, UpdateView):
         data = super().get_context_data(**kwargs)
         data["breadcrumbs"] = [
             {
-                "url": reverse("system-and-scope", kwargs={"pk": self.kwargs["pk"]}),
+                "url": reverse("system-and-scope", kwargs={"review_id": self.kwargs["review_id"]}),
                 "text": "Back",
                 "class": "govuk-back-link",
             },
@@ -538,12 +538,12 @@ class EditReviewSystemView(BaseReviewMixin, UpdateView):
                         user_profile=SessionUtil.get_current_user_profile(self.request),  # type: ignore
                         configuration=Configuration.objects.get_default_config(),
                     )
-                    .filter(id=self.kwargs["pk"])
+                    .filter(uid=self.kwargs["review_id"])
                     .get()
                 )
 
                 self.logger.info(
-                    f"Updating review {self.kwargs['pk']} with modified system {field_to_change} "
+                    f"Updating review {self.kwargs['review_id']} with modified system {field_to_change} "
                     f"value {form.cleaned_data[field_to_change]}"
                     f"from {form.initial[field_to_change]}"
                 )
@@ -566,7 +566,7 @@ class EditReviewSystemView(BaseReviewMixin, UpdateView):
         return reverse(
             "system-and-scope",
             kwargs={
-                "pk": self.kwargs["pk"],
+                "review_id": self.kwargs["review_id"],
             },
         )
 
@@ -615,7 +615,7 @@ class ShowReportView(BaseReviewMixin, DetailView):
                     "text": "My account",
                 },
                 {
-                    "url": reverse("review-history", kwargs={"pk": self.object.id}),
+                    "url": reverse("review-history", kwargs={"review_id": self.object.uid}),
                     "text": "Report history",
                 },
                 {

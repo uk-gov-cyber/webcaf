@@ -79,13 +79,13 @@
                         back to this service and to make those changes before producing your final report.
                     </p>
                     <div class="govuk-button-group govuk-!-margin-top-6">
-                        <a href="{% url 'show-report' pk=object.pk version=object.current_version_number %}"
+                        <a href="{% url 'show-report' review_id=object.uid version=object.current_version_number %}"
                            class="govuk-button" role="button">View report</a>
-                        <a href="{% url 'download-report' pk=object.pk version=object.current_version_number %}"
+                        <a href="{% url 'download-report' review_id=object.uid version=object.current_version_number %}"
                            class="govuk-button govuk-button--secondary" role="button">Download report (PDF)</a>
                     </div>
                     <p class="govuk-body govuk-!-margin-top-6">
-                        <a href="{% url 'review-history' pk=object.id %}" class="govuk-link">Return to report
+                        <a href="{% url 'review-history' review_id=object.uid %}" class="govuk-link">Return to report
                             history</a>
                     </p>
                 </div>

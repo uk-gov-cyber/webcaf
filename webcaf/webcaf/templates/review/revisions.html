@@ -59,13 +59,13 @@
                     <p class="govuk-body govuk-!-margin-bottom-0">
                         {% with  object.all_versions|length as revision_number %}
                             <a class="govuk-link"
-                               href="{% url 'show-report' pk=object.id version=revision_number %}">View
+                               href="{% url 'show-report' review_id=object.uid version=revision_number %}">View
                                 final report</a> |
                             <a class="govuk-link"
-                               href="{% url 'download-report' pk=object.id version=revision_number %}">Download
+                               href="{% url 'download-report' review_id=object.uid version=revision_number %}">Download
                                 (PDF)</a> |
                             <a class="govuk-link"
-                               href="{% url 'download-excel-report' pk=object.id version=revision_number %}">
+                               href="{% url 'download-excel-report' review_id=object.uid version=revision_number %}">
                                 Download data (XLSX)
                             </a>
                         {% endwith %}
@@ -119,13 +119,13 @@
                         </td>
                         <td class="govuk-table__cell">
                             <a class="govuk-link"
-                               href="{% url 'show-report' pk=revision.instance.id version=forloop.revcounter %}">View
+                               href="{% url 'show-report' review_id=revision.instance.uid version=forloop.revcounter %}">View
                                 report</a><br/>
                             <a class="govuk-link" target="_blank"
-                               href="{% url 'download-report' pk=revision.instance.id version=forloop.revcounter %}">Download
+                               href="{% url 'download-report' review_id=revision.instance.uid version=forloop.revcounter %}">Download
                                 (PDF)</a><br/>
                             <a class="govuk-link" target="_blank"
-                               href="{% url 'download-excel-report' pk=revision.instance.id version=forloop.revcounter %}">
+                               href="{% url 'download-excel-report' review_id=revision.instance.uid version=forloop.revcounter %}">
                                 Download data (XLSX)
                             </a>
                         </td>
@@ -144,7 +144,7 @@
                     When you are ready to finalise your review, you can mark the most recent version of the report as
                     final.
                 </p>
-                <form method="GET" id="reopen-review-form" action="{% url 'reopen-review' pk=object.id %}">
+                <form method="GET" id="reopen-review-form" action="{% url 'reopen-review' review_id=object.uid %}">
                     {% csrf_token %}
                     <div class="govuk-button-group">
                         <button type="submit" class="govuk-button govuk-button--warning"
@@ -153,7 +153,7 @@
                             Open current review to create a new report
                         </button>
                         {% if can_finalise_report %}
-                            <a class="govuk-link" href="{% url 'finalise-review' pk=object.id %}">Mark latest report
+                            <a class="govuk-link" href="{% url 'finalise-review' review_id=object.uid %}">Mark latest report
                                 version as final
                             </a>
                         {% else %}

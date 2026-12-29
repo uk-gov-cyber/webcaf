@@ -678,7 +678,7 @@ class Review(ReferenceGeneratorMixin, models.Model):
 
     # If the assessment is deleted, then we delete the review
     assessment = models.ForeignKey(Assessment, on_delete=models.CASCADE, related_name="reviews")
-
+    uid = UUIDField(default=uuid.uuid4, editable=False, unique=True)
     history = HistoricalRecords()
 
     class Meta:

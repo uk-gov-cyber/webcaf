@@ -116,7 +116,7 @@
                         <dt class="govuk-summary-list__key">Linked report reference</dt>
                         <dd class="govuk-summary-list__value">
                             {% if not pdf_printing %}
-                                <a href="{% url 'show-report' pk=tip.review.id version=tip.review.current_version_number %}"
+                                <a href="{% url 'show-report' review_id=tip.review.uid version=tip.review.current_version_number %}"
                                    class="govuk-link"
                                    target="_blank"
                                    aria-label="Linked report reference"

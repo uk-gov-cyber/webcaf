@@ -68,13 +68,13 @@
                                             <strong>{% if assessment_row.review.assessment.review_type == 'peer_review' %}Peer Review Report{% else %}IARR{% endif %}</strong>
                                         </p>
                                         <p class="govuk-body govuk-!-margin-bottom-0">
-                                            <a href="{% url 'show-report' assessment_row.review.id assessment_row.review.current_version_number %}"
+                                            <a href="{% url 'show-report' assessment_row.review.uid assessment_row.review.current_version_number %}"
                                                class="govuk-link">View HTML<span class="govuk-visually-hidden"> {% if assessment_row.review.assessment.review_type == 'peer_review' %}Peer Review Report{% else %}IARR{% endif %}</span></a>
                                             |
-                                            <a href="{% url 'download-report' pk=assessment_row.review.id version=assessment_row.review.current_version_number %}"
+                                            <a href="{% url 'download-report' review_id=assessment_row.review.uid version=assessment_row.review.current_version_number %}"
                                                target="_blank" class="govuk-link">Download PDF<span class="govuk-visually-hidden"> {% if assessment_row.review.assessment.review_type == 'peer_review' %}Peer Review Report{% else %}IARR{% endif %}</span></a>
                                             |
-                                            <a href="{% url 'download-excel-report' pk=assessment_row.review.id version=assessment_row.review.current_version_number %}"
+                                            <a href="{% url 'download-excel-report' review_id=assessment_row.review.uid version=assessment_row.review.current_version_number %}"
                                                target="_blank" class="govuk-link">Download XLSX<span class="govuk-visually-hidden"> {% if assessment_row.review.assessment.review_type == 'peer_review' %}Peer Review Report{% else %}IARR{% endif %}</span></a>
                                         </p>
                                     </div>

@@ -429,7 +429,7 @@ class EditReviewSystemView(BaseReviewMixin, UpdateView):
                 SessionUtil.get_current_user_profile(self.request),
                 configuration=Configuration.objects.get_default_config(),
             )
-            .filter(id=self.kwargs["pk"])
+            .filter(uid=self.kwargs["review_id"])
             .first()
         )
         data["field_name"] = self.map_to_field(self.kwargs["field_to_change"])

@@ -105,22 +105,22 @@ from webcaf.webcaf.views.user_profiles import (
 tip_paths = (
     [  # Tip paths
         path("list/", TipIndexView.as_view(), name="list"),
-        path("<int:pk>/", TipDetailView.as_view(), name="edit"),
-        path("<int:pk>/review-answers", TipReviewAnswersView.as_view(), name="review-answers"),
-        path("<int:pk>/view-report", TipReportView.as_view(), name="view-report"),
-        path("<int:pk>/confirmation", TipSubmissionConfirmationView.as_view(), name="confirmation"),
+        path("<uuid:tip_id>/", TipDetailView.as_view(), name="edit"),
+        path("<uuid:tip_id>/review-answers", TipReviewAnswersView.as_view(), name="review-answers"),
+        path("<uuid:tip_id>/view-report", TipReportView.as_view(), name="view-report"),
+        path("<uuid:tip_id>/confirmation", TipSubmissionConfirmationView.as_view(), name="confirmation"),
         path(
-            "<int:pk>/submit",
+            "<uuid:tip_id>/submit",
             TipSubmitView.as_view(),
             name="submit",
         ),
         path(
-            "<int:pk>/recommendations/<str:recommendation_type>/",
+            "<uuid:tip_id>/recommendations/<str:recommendation_type>/",
             TipRecommendationsView.as_view(),
             name="recommendations",
         ),
         path(
-            "<int:pk>/recommendation/<str:recommendation_type>/<str:recommendation_id>/",
+            "<uuid:tip_id>/recommendation/<str:recommendation_type>/<str:recommendation_id>/",
             TipRecommendationActionView.as_view(),
             name="recommendation-action",
         ),

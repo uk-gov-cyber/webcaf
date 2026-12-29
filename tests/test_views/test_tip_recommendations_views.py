@@ -88,14 +88,14 @@ class TestTipRecommendationsView(BaseViewTest):
         # Allowed roles: cyber_advisor, organisation_lead
         for role in ["cyber_advisor", "organisation_lead"]:
             client, _ = self._login_with_role(role, self.org)
-            url = reverse("tip:recommendations", kwargs={"pk": self.tip.pk, "recommendation_type": "priority"})
+            url = reverse("tip:recommendations", kwargs={"tip_id": self.tip.uid, "recommendation_type": "priority"})
             resp = client.get(url)
             self.assertEqual(resp.status_code, 200, f"Role {role} should have access")
 
         # Disallowed roles: assessor, reviewer
         for role in ["assessor", "reviewer"]:
             client, _ = self._login_with_role(role, self.org)
-            url = reverse("tip:recommendations", kwargs={"pk": self.tip.pk, "recommendation_type": "priority"})
+            url = reverse("tip:recommendations", kwargs={"tip_id": self.tip.uid, "recommendation_type": "priority"})
             resp = client.get(url)
             self.assertEqual(resp.status_code, 403, f"Role {role} should not have access")
 
@@ -103,7 +103,7 @@ class TestTipRecommendationsView(BaseViewTest):
         other_org = Organisation.objects.get(name="Medium organisation")
 
         client, _ = self._login_with_role("cyber_advisor", other_org)
-        url = reverse("tip:recommendations", kwargs={"pk": self.tip.pk, "recommendation_type": "priority"})
+        url = reverse("tip:recommendations", kwargs={"tip_id": self.tip.uid, "recommendation_type": "priority"})
         resp = client.get(url)
         # Should be 404 because get_queryset filters by organisation
         self.assertEqual(resp.status_code, 404, "Cyber advisor from other org should not see this tip")
@@ -112,7 +112,7 @@ class TestTipRecommendationsView(BaseViewTest):
         client, _ = self._login_with_role("cyber_advisor", self.org)
 
         # Priority recommendations
-        url = reverse("tip:recommendations", kwargs={"pk": self.tip.pk, "recommendation_type": "priority"})
+        url = reverse("tip:recommendations", kwargs={"tip_id": self.tip.uid, "recommendation_type": "priority"})
         resp = client.get(url)
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(resp.context["recommendation_type"], "priority")
@@ -123,7 +123,7 @@ class TestTipRecommendationsView(BaseViewTest):
         self.assertNotIn("Risk A1.b", rec_titles)
 
         # Normal (other) recommendations
-        url = reverse("tip:recommendations", kwargs={"pk": self.tip.pk, "recommendation_type": "other"})
+        url = reverse("tip:recommendations", kwargs={"tip_id": self.tip.uid, "recommendation_type": "other"})
         resp = client.get(url)
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(resp.context["recommendation_type"], "other")
@@ -147,7 +147,7 @@ class TestTipRecommendationsView(BaseViewTest):
         self.review.save()
 
         client, _ = self._login_with_role("cyber_advisor", self.org)
-        url = reverse("tip:recommendations", kwargs={"pk": self.tip.pk, "recommendation_type": "priority"})
+        url = reverse("tip:recommendations", kwargs={"tip_id": self.tip.uid, "recommendation_type": "priority"})
 
         # Filter by objective A
         resp = client.get(url, {"objective": "A"})
@@ -165,7 +165,7 @@ class TestTipRecommendationsView(BaseViewTest):
 
     def test_filtering_by_status(self):
         client, _ = self._login_with_role("cyber_advisor", self.org)
-        url = reverse("tip:recommendations", kwargs={"pk": self.tip.pk, "recommendation_type": "priority"})
+        url = reverse("tip:recommendations", kwargs={"tip_id": self.tip.uid, "recommendation_type": "priority"})
 
         # Initial status: all not reviewed
         resp = client.get(url, {"status": "not_reviewed"})

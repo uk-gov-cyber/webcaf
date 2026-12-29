@@ -59,7 +59,7 @@
                 <li class="govuk-task-list__item govuk-task-list__item--with-link">
                     <div class="govuk-task-list__name-and-hint">
                         <a class="govuk-link govuk-task-list__link"
-                           href="{% url 'tip:recommendations' pk=object.id recommendation_type='priority' %}"
+                           href="{% url 'tip:recommendations' tip_id=object.uid recommendation_type='priority' %}"
                            aria-describedby="first-section-1-status">
                             Priority recommendations ({{ priority_recommendations_count }})
                         </a>
@@ -82,7 +82,7 @@
                 <li class="govuk-task-list__item govuk-task-list__item--with-link">
                     <div class="govuk-task-list__name-and-hint">
                         <a class="govuk-link govuk-task-list__link"
-                           href="{% url 'tip:recommendations' pk=object.id recommendation_type='other' %}"
+                           href="{% url 'tip:recommendations' tip_id=object.uid recommendation_type='other' %}"
                            aria-describedby="first-section-2-status">
                             Other recommendations ({{ other_recommendations_count }})
                         </a>
@@ -110,7 +110,7 @@
                     <div class="govuk-task-list__name-and-hint">
                         {% if object.is_ready_to_review_actions %}
                             <a class="govuk-link govuk-task-list__link"
-                               href="{% url 'tip:review-answers' pk=object.id %}"
+                               href="{% url 'tip:review-answers' tip_id=object.uid %}"
                             >
                                 Review your actions and get a draft TIP
                             </a>
@@ -141,7 +141,7 @@
                     <div class="govuk-task-list__name-and-hint">
                         {% if object.is_ready_to_submit %}
                             <a id="task-link-8" class="govuk-link govuk-task-list__link"
-                               href="{% url 'tip:submit' pk=object.id %}">
+                               href="{% url 'tip:submit' tip_id=object.uid %}">
                                 Send your proposed TIP to GovAssure
                             </a>
                         {% else %}

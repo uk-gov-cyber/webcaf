@@ -1509,6 +1509,7 @@ class Tip(ReferenceGeneratorMixin, models.Model):
         on_delete=models.CASCADE,
         related_name="tip",
     )
+    uid = UUIDField(default=uuid.uuid4, editable=False, unique=True)
     history = HistoricalRecords()
     LOGGER = logging.getLogger("Tip")
 

@@ -508,7 +508,7 @@
                     {% endif %}
                 </div>
                 <p class="govuk-body govuk-!-margin-top-4">
-                    <a href="{% url 'tip:recommendations' pk=object.id recommendation_type=recommendation_type %}"
+                    <a href="{% url 'tip:recommendations' tip_id=object.uid recommendation_type=recommendation_type %}"
                        class="govuk-link">Return to summary</a>
                 </p>
             </form>

@@ -51,28 +51,28 @@
                         </td>
                         <td class="govuk-table__cell">
                             {% if tip.status == 'approved' or tip.status == 'review' %}
-                                <a href="{% url 'tip:view-report' pk=tip.id %}" class="govuk-link"
+                                <a href="{% url 'tip:view-report' tip_id=tip.uid %}" class="govuk-link"
                                    title="View submitted TIP">View TIP</a>
                                 <br/>
-                                <a href="{% url 'tip:view-report' pk=tip.id %}?mode=pdf" class="govuk-link"
+                                <a href="{% url 'tip:view-report' tip_id=tip.uid %}?mode=pdf" class="govuk-link"
                                    title="Download PDF" target="_blank">Download TIP (PDF)</a>
                                 <br/>
-                                <a href="{% url 'tip:view-report' pk=tip.id %}?mode=excel" class="govuk-link"
+                                <a href="{% url 'tip:view-report' tip_id=tip.uid %}?mode=excel" class="govuk-link"
                                    title="Download XLS" target="_blank">Download TIP (XLS)</a>
                             {% else %}
                                 {% get_action_name tip.status as the_action %}
-                                <a href="{% url 'tip:edit' pk=tip.id %}" class="govuk-link"
+                                <a href="{% url 'tip:edit' tip_id=tip.uid %}" class="govuk-link"
                                    title="{{ the_action }} TIP">
                                     {{ the_action }} TIP
                                 </a>
                                 {% if tip.status != 'to_do' and  tip.status != 'in_progress' %}
                                     <br/>
-                                    <a href="{% url 'tip:view-report' pk=tip.id %}?mode=pdf" class="govuk-link"
+                                    <a href="{% url 'tip:view-report' tip_id=tip.uid %}?mode=pdf" class="govuk-link"
                                        title="Download PDF" target="_blank">Download TIP (PDF)</a>
                                 {% endif %}
                                 {% if tip.status != 'rejected' %}
                                     <br/>
-                                    <a href="{% url 'tip:view-report' pk=tip.id %}?mode=template" class="govuk-link"
+                                    <a href="{% url 'tip:view-report' tip_id=tip.uid %}?mode=template" class="govuk-link"
                                        title="Download TIP template" target="_blank">Download TIP template (XLS)</a>
                                     <br/>
                                     {% current_user_can_view_review current_profile as can_view_reviews %}

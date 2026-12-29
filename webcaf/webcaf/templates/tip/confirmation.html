@@ -73,12 +73,12 @@
                         You can view the TIP you submitted in HTML format or download as a PDF or XLS file.
                     </p>
                     <div class="govuk-button-group govuk-!-margin-top-6">
-                        <a href="{% url 'tip:view-report' pk=object.pk %}"
+                        <a href="{% url 'tip:view-report' tip_id=tip.uid %}"
                            class="govuk-button govuk-!-font-size-16" role="button">View TIP (HTML)</a>
-                        <a href="{% url 'tip:view-report' pk=object.pk %}?mode=pdf" target="_blank"
+                        <a href="{% url 'tip:view-report' tip_id=tip.uid %}?mode=pdf" target="_blank"
                            class="govuk-button govuk-!-font-size-16 govuk-button--secondary" role="button">Download
                             TIP (PDF)</a>
-                        <a href="{% url 'tip:view-report' pk=object.pk %}?mode=excel" target="_blank"
+                        <a href="{% url 'tip:view-report' tip_id=tip.uid %}?mode=excel" target="_blank"
                            class="govuk-button govuk-!-font-size-16 govuk-button--secondary" role="button">Download
                             TIP (XLS)</a>
                     </div>

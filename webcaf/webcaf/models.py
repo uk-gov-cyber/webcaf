@@ -212,10 +212,11 @@ class Assessment(ReferenceGeneratorMixin, models.Model):
             "Enhanced",
         ),
     ]
-    FRAMEWORK_CHOICES = [
-        ("caf32", "Cyber Assessment Framework v3.2"),
-        ("caf40", "Cyber Assessment Framework v4.0"),
-    ]
+    FRAMEWORK_VERSIONS = {
+        "caf32": "3.2",
+        "caf40": "4.0",
+    }
+    FRAMEWORK_CHOICES = [(key, f"Cyber Assessment Framework v{version}") for key, version in FRAMEWORK_VERSIONS.items()]
 
     REVIEW_TYPE_CHOICES = [
         ("independent", "Independent Assurance Review"),
@@ -506,6 +507,10 @@ class Configuration(models.Model):
 
     def get_default_framework(self):
         return self.config_data.get("default_framework")
+
+    def get_default_framework_version(self) -> str | None:
+        framework = self.get_default_framework()
+        return Assessment.FRAMEWORK_VERSIONS.get(framework) if framework else None
 
     def get_banner_display_until(self):
         """

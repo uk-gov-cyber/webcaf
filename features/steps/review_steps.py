@@ -1,7 +1,7 @@
 import json
 import os
 import uuid
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import behave.runner
@@ -18,8 +18,7 @@ def enter_review_period(context: behave.runner.Context):
     :type context: behave.runner.Context
     """
     page = context.page
-    current_date = datetime.now()
-    six_months_ago = current_date.replace(month=current_date.month - 6)
+    six_months_ago = datetime.now() - timedelta(days=180)
     click_link_with_text(context, "Enter Independent Assurance Review (IAR) period")
     textarea = page.locator("input[id^='id_start_date_day']")
     textarea.fill(str(six_months_ago.day))

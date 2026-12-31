@@ -54,10 +54,10 @@
                                         </span>
                                     </p>
                                     <a class="govuk-link"
-                                       href="{% url 'review-outcome' pk=object.id objective_code=objective_code outcome_code=outcome_key %}">Change</a>
+                                       href="{% url 'review-outcome' review_id=object.uid objective_code=objective_code outcome_code=outcome_key %}">Change</a>
                                 {% else %}
                                     <a class="govuk-link"
-                                       href="{% url 'review-outcome' pk=object.id objective_code=objective_code outcome_code=outcome_key %}">Review</a>
+                                       href="{% url 'review-outcome' review_id=object.uid objective_code=objective_code outcome_code=outcome_key %}">Review</a>
                                 {% endif %}
                             </dd>
                             <dd class="govuk-summary-list__actions govuk-table__cell">
@@ -71,7 +71,7 @@
                                     </p>
                                 {% endif %}
                                 <a class="govuk-link"
-                                   href="{% url 'review-outcome-recommendation' pk=object.id objective_code=objective_code outcome_code=outcome_key %}">
+                                   href="{% url 'review-outcome-recommendation' review_id=object.uid objective_code=objective_code outcome_code=outcome_key %}">
                                     {% get_outcome_recommendation_count object objective_code outcome_key as outcome_recommendation_count %}
                                     {% if outcome_recommendation_count %}
                                         {{ outcome_recommendation_count }}
@@ -95,7 +95,7 @@
                         </dt>
                         <dd class="govuk-summary-list__value">
                             <a class="govuk-link"
-                               href="{% url 'review-objective-areas-of-good-practice' pk=object.id objective_code=objective_code %}">
+                               href="{% url 'review-objective-areas-of-good-practice' review_id=object.uid objective_code=objective_code %}">
                                 {% is_comment_present object objective_code 'objective-areas-of-good-practice' as comment_present %}
                                 {% if comment_present %}
                                     1 comment added
@@ -111,7 +111,7 @@
                         </dt>
                         <dd class="govuk-summary-list__value">
                             <a class="govuk-link"
-                               href="{% url 'review-objective-areas-of-improvement' pk=object.id objective_code=objective_code %}">
+                               href="{% url 'review-objective-areas-of-improvement' review_id=object.uid objective_code=objective_code %}">
                                 {% is_comment_present object objective_code 'objective-areas-of-improvement' as comment_present %}
                                 {% if comment_present %}
                                     1 comment added

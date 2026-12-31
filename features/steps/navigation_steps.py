@@ -653,7 +653,7 @@ def check_review_data(context: Context):
     """
     from webcaf.webcaf.models import Assessment, Review
 
-    current_review = get_model(Review, id=context.current_review_id)
+    current_review = get_model(Review, uid=context.current_review_id)
     current_assessment = get_model(Assessment, uid=context.current_assessment_id)
     assert current_review.assessment_id == current_assessment.id
 

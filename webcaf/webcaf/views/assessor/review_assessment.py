@@ -63,7 +63,7 @@ class ObjectiveSummaryView(BaseReviewMixin, DetailView):
                 "text": "My account",
             },
             {
-                "url": reverse("edit-review", kwargs={"pk": self.kwargs["pk"]}),
+                "url": reverse("edit-review", kwargs={"review_id": self.kwargs["review_id"]}),
                 "text": "Edit draft review",
             },
             {
@@ -79,10 +79,13 @@ class ObjectiveSummaryView(BaseReviewMixin, DetailView):
             return redirect(
                 reverse(
                     "objective-summary",
-                    kwargs={"pk": self.kwargs["pk"], "objective_code": request.POST.get("next_objective")},
+                    kwargs={
+                        "review_id": self.kwargs["review_id"],
+                        "objective_code": request.POST.get("next_objective"),
+                    },
                 )
             )
-        return redirect(reverse("edit-review", kwargs={"pk": self.kwargs["pk"]}))
+        return redirect(reverse("edit-review", kwargs={"review_id": self.kwargs["review_id"]}))
 
 
 class OutcomeView(BaseReviewMixin, UpdateView):
@@ -112,13 +115,13 @@ class OutcomeView(BaseReviewMixin, UpdateView):
                 "text": "My account",
             },
             {
-                "url": reverse("edit-review", kwargs={"pk": self.kwargs["pk"]}),
+                "url": reverse("edit-review", kwargs={"review_id": self.kwargs["review_id"]}),
                 "text": "Edit draft review",
             },
             {
                 "url": reverse(
                     "objective-summary",
-                    kwargs={"pk": self.kwargs["pk"], "objective_code": self.kwargs["objective_code"]},
+                    kwargs={"review_id": self.kwargs["review_id"], "objective_code": self.kwargs["objective_code"]},
                 ),
                 "text": f"{objective['code']} - {objective['title']}",
             },
@@ -131,7 +134,8 @@ class OutcomeView(BaseReviewMixin, UpdateView):
 
     def get_success_url(self):
         return reverse(
-            "objective-summary", kwargs={"pk": self.kwargs["pk"], "objective_code": self.kwargs["objective_code"]}
+            "objective-summary",
+            kwargs={"review_id": self.kwargs["review_id"], "objective_code": self.kwargs["objective_code"]},
         )
 
     def form_valid(self, form: ModelForm):
@@ -289,7 +293,8 @@ class AddRecommendationView(BaseReviewMixin, UpdateView, ABC):
 
     def get_success_url(self):
         return reverse(
-            "objective-summary", kwargs={"pk": self.kwargs["pk"], "objective_code": self.kwargs["objective_code"]}
+            "objective-summary",
+            kwargs={"review_id": self.kwargs["review_id"], "objective_code": self.kwargs["objective_code"]},
         )
 
     def get_initial(self):
@@ -314,7 +319,7 @@ class AddRecommendationView(BaseReviewMixin, UpdateView, ABC):
                 "text": "My account",
             },
             {
-                "url": reverse("edit-review", kwargs={"pk": self.kwargs["pk"]}),
+                "url": reverse("edit-review", kwargs={"review_id": self.kwargs["review_id"]}),
                 "text": "Edit draft review",
             },
         ]
@@ -434,7 +439,7 @@ class AddOutcomeRecommendationView(AddRecommendationView):
             {
                 "url": reverse(
                     "objective-summary",
-                    kwargs={"pk": self.kwargs["pk"], "objective_code": self.kwargs["objective_code"]},
+                    kwargs={"review_id": self.kwargs["review_id"], "objective_code": self.kwargs["objective_code"]},
                 ),
                 "text": f"Objective {self.kwargs['objective_code']} - {outcome['title']}",
             },
@@ -475,7 +480,7 @@ class BaseAddCommentsView(BaseReviewMixin, UpdateView, ABC):
                 "text": "My account",
             },
             {
-                "url": reverse("edit-review", kwargs={"pk": self.kwargs["pk"]}),
+                "url": reverse("edit-review", kwargs={"review_id": self.kwargs["review_id"]}),
                 "text": "Edit draft review",
             },
         ]
@@ -593,7 +598,8 @@ class AddObjectiveCommentsView(ErrorMessageOverrideMixin, BaseAddCommentsView, A
 
     def get_success_url(self):
         return reverse(
-            "objective-summary", kwargs={"pk": self.kwargs["pk"], "objective_code": self.kwargs["objective_code"]}
+            "objective-summary",
+            kwargs={"review_id": self.kwargs["review_id"], "objective_code": self.kwargs["objective_code"]},
         )
 
     def set_comments(self, comments: str, instance: Review):
@@ -635,7 +641,7 @@ class AddObjectiveCommentsView(ErrorMessageOverrideMixin, BaseAddCommentsView, A
             {
                 "url": reverse(
                     "objective-summary",
-                    kwargs={"pk": self.kwargs["pk"], "objective_code": self.kwargs["objective_code"]},
+                    kwargs={"review_id": self.kwargs["review_id"], "objective_code": self.kwargs["objective_code"]},
                 ),
                 "text": f"Objective {self.kwargs['objective_code']} - {objective['title']}",
             },
@@ -745,7 +751,7 @@ class AddReviewCommentsView(BaseAddCommentsView, ABC):
         return reverse(
             "edit-review",
             kwargs={
-                "pk": self.kwargs["pk"],
+                "review_id": self.kwargs["review_id"],
             },
         )
 
@@ -970,7 +976,7 @@ class CreateReportView(BaseReviewMixin, UpdateView):
     logger: logging.Logger = logging.getLogger("CreateReportView")
 
     def get_success_url(self):
-        return reverse("show-report-confirmation", kwargs={"pk": self.kwargs["pk"]})
+        return reverse("show-report-confirmation", kwargs={"review_id": self.kwargs["review_id"]})
 
     def form_valid(self, form: ModelForm):
         """
@@ -1000,7 +1006,7 @@ class CreateReportView(BaseReviewMixin, UpdateView):
                 form.add_error(None, "Could not generate the report : " + ex.message)
                 return self.form_invalid(form)
 
-        return redirect(reverse("edit-review", kwargs={"pk": self.kwargs["pk"]}))
+        return redirect(reverse("edit-review", kwargs={"review_id": self.kwargs["review_id"]}))
 
 
 class ShowReportConfirmation(BaseReviewMixin, DetailView):

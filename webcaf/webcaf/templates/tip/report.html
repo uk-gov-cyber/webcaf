@@ -7,12 +7,12 @@
 {% block content %}
     {% if not pdf_printing %}
         <div class="govuk-button-group no_print">
-            <a href="{% url 'tip:view-report' pk=object.id %}?mode=pdf" target="_blank"
+            <a href="{% url 'tip:view-report' tip_id=tip.uid %}?mode=pdf" target="_blank"
                class="govuk-button govuk-button--secondary"
                data-module="govuk-button">
                 Download as PDF
             </a>
-            <a href="{% url 'tip:view-report' pk=object.id %}?mode=excel" target="_blank"
+            <a href="{% url 'tip:view-report' tip_id=tip.uid %}?mode=excel" target="_blank"
                class="govuk-button govuk-button--secondary"
                data-module="govuk-button">
                 Download data as XLSX
@@ -116,7 +116,7 @@
                         <dt class="govuk-summary-list__key">Linked report reference</dt>
                         <dd class="govuk-summary-list__value">
                             {% if not pdf_printing %}
-                                <a href="{% url 'show-report' pk=tip.review.id version=tip.review.current_version_number %}"
+                                <a href="{% url 'show-report' review_id=tip.review.uid version=tip.review.current_version_number %}"
                                    class="govuk-link"
                                    target="_blank"
                                    aria-label="Linked report reference"

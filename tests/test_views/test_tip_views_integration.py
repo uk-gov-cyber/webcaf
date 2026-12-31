@@ -140,7 +140,7 @@ class TestTipDetailView(TipViewsSetupMixin, BaseViewTest):
 
     def test_priority_and_other_counts_rendered_under_create_tip_actions(self):
         client, _ = _login_with_role(self, "organisation_lead")
-        resp = client.get(reverse("tip:edit", kwargs={"pk": self.tip.pk}))
+        resp = client.get(reverse("tip:edit", kwargs={"tip_id": self.tip.uid}))
         self.assertEqual(resp.status_code, 200)
 
         # Sanity: context exposes the right numbers (1 priority A1.a, 2 other A1.b items).
@@ -173,7 +173,7 @@ class TestTipDetailView(TipViewsSetupMixin, BaseViewTest):
         self.review.save()
 
         client, _ = _login_with_role(self, "organisation_lead")
-        resp = client.get(reverse("tip:edit", kwargs={"pk": self.tip.pk}))
+        resp = client.get(reverse("tip:edit", kwargs={"tip_id": self.tip.uid}))
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(resp.context["priority_recommendations_count"], 0)
         self.assertEqual(resp.context["other_recommendations_count"], 0)
@@ -197,7 +197,7 @@ class TestTipDetailView(TipViewsSetupMixin, BaseViewTest):
         self.review.save()
 
         client, _ = _login_with_role(self, "organisation_lead")
-        resp = client.get(reverse("tip:edit", kwargs={"pk": self.tip.pk}))
+        resp = client.get(reverse("tip:edit", kwargs={"tip_id": self.tip.uid}))
         self.assertEqual(resp.status_code, 200)
         # A1.a (1) + B1.a (2) priority items.
         self.assertEqual(resp.context["priority_recommendations_count"], 3)
@@ -215,7 +215,9 @@ class TestTipRecommendationsView(TipViewsSetupMixin, BaseViewTest):
 
     def test_priority_category_renders_only_priority_rows(self):
         client, _ = _login_with_role(self, "organisation_lead")
-        resp = client.get(reverse("tip:recommendations", kwargs={"pk": self.tip.pk, "recommendation_type": "priority"}))
+        resp = client.get(
+            reverse("tip:recommendations", kwargs={"tip_id": self.tip.uid, "recommendation_type": "priority"})
+        )
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(resp.context["recommendation_type"], "priority")
         titles = [r.title for r, _, _ in resp.context["all_recommendations"]]
@@ -232,7 +234,9 @@ class TestTipRecommendationsView(TipViewsSetupMixin, BaseViewTest):
 
     def test_other_category_renders_only_other_rows(self):
         client, _ = _login_with_role(self, "organisation_lead")
-        resp = client.get(reverse("tip:recommendations", kwargs={"pk": self.tip.pk, "recommendation_type": "other"}))
+        resp = client.get(
+            reverse("tip:recommendations", kwargs={"tip_id": self.tip.uid, "recommendation_type": "other"})
+        )
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(resp.context["recommendation_type"], "other")
         titles = sorted(r.title for r, _, _ in resp.context["all_recommendations"])
@@ -244,7 +248,9 @@ class TestTipRecommendationsView(TipViewsSetupMixin, BaseViewTest):
 
     def test_bulk_update_prompt_visible_when_other_recommendations_unreviewed(self):
         client, _ = _login_with_role(self, "organisation_lead")
-        resp = client.get(reverse("tip:recommendations", kwargs={"pk": self.tip.pk, "recommendation_type": "other"}))
+        resp = client.get(
+            reverse("tip:recommendations", kwargs={"tip_id": self.tip.uid, "recommendation_type": "other"})
+        )
         self.assertEqual(resp.status_code, 200)
         self.assertTrue(resp.context.get("show_bulk_update"))
         self.assertIn(
@@ -269,7 +275,9 @@ class TestTipRecommendationsView(TipViewsSetupMixin, BaseViewTest):
         self.tip.save()
 
         client, _ = _login_with_role(self, "organisation_lead")
-        resp = client.get(reverse("tip:recommendations", kwargs={"pk": self.tip.pk, "recommendation_type": "other"}))
+        resp = client.get(
+            reverse("tip:recommendations", kwargs={"tip_id": self.tip.uid, "recommendation_type": "other"})
+        )
         self.assertEqual(resp.status_code, 200)
         self.assertFalse(resp.context.get("show_bulk_update", False))
         self.assertNotIn(
@@ -281,7 +289,9 @@ class TestTipRecommendationsView(TipViewsSetupMixin, BaseViewTest):
         # Priority category never offers the bulk-update prompt - even when items are
         # un-actioned.
         client, _ = _login_with_role(self, "organisation_lead")
-        resp = client.get(reverse("tip:recommendations", kwargs={"pk": self.tip.pk, "recommendation_type": "priority"}))
+        resp = client.get(
+            reverse("tip:recommendations", kwargs={"tip_id": self.tip.uid, "recommendation_type": "priority"})
+        )
         self.assertEqual(resp.status_code, 200)
         self.assertFalse(resp.context.get("show_bulk_update", False))
 
@@ -302,7 +312,7 @@ class TestTipRecommendationsView(TipViewsSetupMixin, BaseViewTest):
         self.tip.save()
 
         client, _ = _login_with_role(self, "organisation_lead")
-        url = reverse("tip:recommendations", kwargs={"pk": self.tip.pk, "recommendation_type": "other"})
+        url = reverse("tip:recommendations", kwargs={"tip_id": self.tip.uid, "recommendation_type": "other"})
 
         resp = client.post(
             url,
@@ -349,7 +359,7 @@ class TestTipRecommendationsView(TipViewsSetupMixin, BaseViewTest):
         self._other_recs = self._flatten("normal")
 
         client, _ = _login_with_role(self, "organisation_lead")
-        url = reverse("tip:recommendations", kwargs={"pk": self.tip.pk, "recommendation_type": "other"})
+        url = reverse("tip:recommendations", kwargs={"tip_id": self.tip.uid, "recommendation_type": "other"})
 
         # Filter by objective A only.
         resp = client.post(
@@ -374,7 +384,7 @@ class TestTipRecommendationsView(TipViewsSetupMixin, BaseViewTest):
 
     def test_bulk_update_no_does_not_create_actions(self):
         client, _ = _login_with_role(self, "organisation_lead")
-        url = reverse("tip:recommendations", kwargs={"pk": self.tip.pk, "recommendation_type": "other"})
+        url = reverse("tip:recommendations", kwargs={"tip_id": self.tip.uid, "recommendation_type": "other"})
 
         resp = client.post(
             url,
@@ -390,7 +400,7 @@ class TestTipRecommendationsView(TipViewsSetupMixin, BaseViewTest):
 
     def test_bulk_update_requires_an_answer(self):
         client, _ = _login_with_role(self, "organisation_lead")
-        url = reverse("tip:recommendations", kwargs={"pk": self.tip.pk, "recommendation_type": "other"})
+        url = reverse("tip:recommendations", kwargs={"tip_id": self.tip.uid, "recommendation_type": "other"})
 
         resp = client.post(url, {"bulk_review_reason": ""})
         self.assertEqual(resp.status_code, 200)
@@ -404,7 +414,7 @@ class TestTipRecommendationsView(TipViewsSetupMixin, BaseViewTest):
         # Even if the bulk update form were submitted against the priority view, the
         # view should refuse to apply changes (priority cannot be bulk-actioned).
         client, _ = _login_with_role(self, "organisation_lead")
-        url = reverse("tip:recommendations", kwargs={"pk": self.tip.pk, "recommendation_type": "priority"})
+        url = reverse("tip:recommendations", kwargs={"tip_id": self.tip.uid, "recommendation_type": "priority"})
 
         resp = client.post(
             url,
@@ -433,7 +443,7 @@ class TestTipRecommendationActionView(TipViewsSetupMixin, BaseViewTest):
         url = reverse(
             "tip:recommendation-action",
             kwargs={
-                "pk": self.tip.pk,
+                "tip_id": self.tip.uid,
                 "recommendation_id": recommendation.id,
                 "recommendation_type": recommendation_type,
             },
@@ -479,7 +489,7 @@ class TestTipRecommendationActionView(TipViewsSetupMixin, BaseViewTest):
         self.assertEqual(resp.status_code, 302)
         # Redirect goes back to the recommendations summary view.
         self.assertIn(
-            reverse("tip:recommendations", kwargs={"pk": self.tip.pk, "recommendation_type": "priority"}),
+            reverse("tip:recommendations", kwargs={"tip_id": self.tip.uid, "recommendation_type": "priority"}),
             resp.url,
         )
 
@@ -870,7 +880,7 @@ class TestTipRecommendationActionView(TipViewsSetupMixin, BaseViewTest):
         self.assertIn(
             reverse(
                 "tip:recommendation-action",
-                kwargs={"pk": self.tip.pk, "recommendation_id": second.id, "recommendation_type": "other"},
+                kwargs={"tip_id": self.tip.uid, "recommendation_id": second.id, "recommendation_type": "other"},
             ),
             resp.url,
         )
@@ -889,7 +899,7 @@ class TestTipRecommendationActionView(TipViewsSetupMixin, BaseViewTest):
             },
         )
         self.assertEqual(resp.status_code, 302)
-        self.assertIn(reverse("tip:review-answers", kwargs={"pk": self.tip.pk}), resp.url)
+        self.assertIn(reverse("tip:review-answers", kwargs={"tip_id": self.tip.uid}), resp.url)
 
     def test_query_string_preserved_on_redirect(self):
         client, _ = _login_with_role(self, "organisation_lead")
@@ -1028,7 +1038,7 @@ class TestTipReportView(TipViewsSetupMixin, BaseViewTest):
 
     def test_tip_report_renders_download_buttons(self):
         client, _ = _login_with_role(self, "organisation_lead")
-        url = reverse("tip:view-report", kwargs={"pk": self.tip.id})
+        url = reverse("tip:view-report", kwargs={"tip_id": self.tip.uid})
 
         resp = client.get(url)
 
@@ -1040,7 +1050,7 @@ class TestTipReportView(TipViewsSetupMixin, BaseViewTest):
 
     def test_tip_report_hides_download_buttons_when_pdf_printing(self):
         client, _ = _login_with_role(self, "organisation_lead")
-        url = reverse("tip:view-report", kwargs={"pk": self.tip.id})
+        url = reverse("tip:view-report", kwargs={"tip_id": self.tip.uid})
         resp = client.get(url)
 
         request = RequestFactory().get(url)

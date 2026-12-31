@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from django import template
 from django.urls import reverse
 
@@ -39,7 +41,7 @@ def actioned_and_not_actioned_counts(
 
 
 @register.simple_tag()
-def tip_url(tip_id: int, recommendation_id: int, recommendation_type: str, query_string: str) -> str:
+def tip_url(tip_id: UUID, recommendation_id: int, recommendation_type: str, query_string: str) -> str:
     """
     Generates a dynamic URL for a tip recommendation action.
 

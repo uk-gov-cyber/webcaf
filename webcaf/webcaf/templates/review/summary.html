@@ -59,9 +59,9 @@
                     <div class="govuk-task-list__name-and-hint">
                         <a class="govuk-link govuk-task-list__link"
                                 {% if object.is_system_and_scope_completed %}
-                           href="{% url 'system-and-scope' pk=object.id %}"
+                           href="{% url 'system-and-scope' review_id=object.uid %}"
                                 {% else %}
-                           href="{% url 'system-and-scope' pk=object.id %}"
+                           href="{% url 'system-and-scope' review_id=object.uid %}"
                                 {% endif %}
                            aria-describedby="first-section-1-status">
                             Confirm system overview
@@ -85,7 +85,7 @@
                         <div class="govuk-task-list__name-and-hint">
                             {% if object.is_system_and_scope_completed %}
                                 <a class="govuk-link govuk-task-list__link"
-                                   href="{% url 'objective-summary' pk=object.id objective_code=objective.code %}"
+                                   href="{% url 'objective-summary' review_id=object.uid objective_code=objective.code %}"
                                    aria-describedby="second-section-1-status">
                                     Objective {{ objective.code }}: {{ objective.title }}
                                 </a>
@@ -120,7 +120,7 @@
                         <div class="govuk-task-list__name-and-hint">
                             {% if object.is_system_and_scope_completed %}
                                 <a class="govuk-link govuk-task-list__link"
-                                   href="{% url 'areas-of-good-practice' pk=object.id %}">
+                                   href="{% url 'areas-of-good-practice' review_id=object.uid %}">
                                     Areas of good practice
                                 </a>
                             {% else %}
@@ -145,7 +145,7 @@
                         <div class="govuk-task-list__name-and-hint">
                             {% if object.is_system_and_scope_completed %}
                                 <a class="govuk-link govuk-task-list__link"
-                                   href="{% url 'areas-of-improvement' pk=object.id %}">
+                                   href="{% url 'areas-of-improvement' review_id=object.uid %}">
                                     Areas for improvement
                                 </a>
                             {% else %}
@@ -177,7 +177,7 @@
                     <div class="govuk-task-list__name-and-hint">
                         {% if object.is_system_and_scope_completed %}
                             <a class="govuk-link govuk-task-list__link"
-                               href="{% url 'iar-period' pk=object.id %}"
+                               href="{% url 'iar-period' review_id=object.uid %}"
                             >
                                 {% if object.assessment.review_type == "peer_review" %}
                                     Enter Peer Review period
@@ -215,7 +215,7 @@
                     <div class="govuk-task-list__name-and-hint">
                         {% if object.is_system_and_scope_completed %}
                             <a class="govuk-link govuk-task-list__link"
-                               href="{% url 'company-details' pk=object.id %}"
+                               href="{% url 'company-details' review_id=object.uid %}"
                             >
                                 {% if object.assessment.review_type == "peer_review" %}
                                     Add organisation details
@@ -253,7 +253,7 @@
                     <div class="govuk-task-list__name-and-hint">
                         {% if object.is_system_and_scope_completed %}
                             <a class="govuk-link govuk-task-list__link"
-                               href="{% url 'review-method' pk=object.id %}">
+                               href="{% url 'review-method' review_id=object.uid %}">
                                 Describe review method
                             </a>
                         {% else %}
@@ -280,7 +280,7 @@
                     <div class="govuk-task-list__name-and-hint">
                         {% if object.is_system_and_scope_completed %}
                             <a class="govuk-link govuk-task-list__link"
-                               href="{% url 'quality-of-evidence' pk=object.id %}">
+                               href="{% url 'quality-of-evidence' review_id=object.uid %}">
                                 Describe the quality of the self-assessment
                             </a>
                         {% else %}
@@ -308,7 +308,7 @@
                     <div class="govuk-task-list__name-and-hint">
                         {% if object.is_ready_to_submit %}
                             <a id="task-link-8" class="govuk-link govuk-task-list__link"
-                               href="{% url 'create-report' pk=object.id %}">
+                               href="{% url 'create-report' review_id=object.uid %}">
                                 Create report
                             </a>
                         {% else %}

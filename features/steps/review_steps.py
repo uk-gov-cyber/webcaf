@@ -126,7 +126,7 @@ def check_review_data(context: behave.runner.Context, data_file: str):
     with open(Path(__file__).parent.parent / "data" / data_file, "r") as f:
         json_data = f.read()
         expected = json.loads(json_data)
-        actual = get_model(Review, id=context.current_review_id).review_data
+        actual = get_model(Review, uid=context.current_review_id).review_data
         diff = DeepDiff(
             expected,
             actual,
@@ -174,7 +174,7 @@ def update_review_data(context: behave.runner.Context, data_file: str, status: s
             review_data=initial_review_data if "initial_review_data" in locals() else {},
             status=status,
         )
-    context.current_review_id = review.id
+    context.current_review_id = review.uid
 
 
 @then('the user should be able to download the "{file_type}" report "{path_}" and save as "{attachment_id}"')

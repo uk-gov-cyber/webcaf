@@ -48,7 +48,9 @@ class OutcomeStatusRenderingTests(BaseViewTest):
             last_updated_by=cls.test_user,
         )
 
-        cls.url = reverse("review-outcome", kwargs={"pk": cls.review.pk, "objective_code": "A", "outcome_code": "A1.a"})
+        cls.url = reverse(
+            "review-outcome", kwargs={"review_id": cls.review.uid, "objective_code": "A", "outcome_code": "A1.a"}
+        )
 
     def setUp(self):
         self.client = Client()

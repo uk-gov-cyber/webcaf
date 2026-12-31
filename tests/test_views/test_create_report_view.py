@@ -60,7 +60,7 @@ class TestCreateReportView(BaseViewTest):
         session.save()
 
     def test_create_report_success_redirects_to_confirmation(self):
-        url = reverse("create-report", kwargs={"pk": self.review.id})
+        url = reverse("create-report", kwargs={"review_id": self.review.uid})
         # Stub mark_review_complete to succeed
         with patch.object(Review, "mark_review_complete", return_value=None) as mocked:
             resp = self.client.post(url, data={"action": "create_report"}, follow=False)
@@ -69,10 +69,10 @@ class TestCreateReportView(BaseViewTest):
         self.assertTrue(mocked.called)
         # Redirect to confirmation
         self.assertIn(resp.status_code, (302, 303))
-        self.assertEqual(resp.url, reverse("show-report-confirmation", kwargs={"pk": self.review.id}))
+        self.assertEqual(resp.url, reverse("show-report-confirmation", kwargs={"review_id": self.review.uid}))
 
     def test_create_report_validation_error_stays_on_page(self):
-        url = reverse("create-report", kwargs={"pk": self.review.id})
+        url = reverse("create-report", kwargs={"review_id": self.review.uid})
         with patch.object(Review, "mark_review_complete", side_effect=ValidationError("Boom")):
             resp = self.client.post(url, data={"action": "create_report"}, follow=False)
 
@@ -83,7 +83,7 @@ class TestCreateReportView(BaseViewTest):
 
     def test_create_report_updates_last_updated_by(self):
         """Test that form_valid updates last_updated_by field with current user."""
-        url = reverse("create-report", kwargs={"pk": self.review.id})
+        url = reverse("create-report", kwargs={"review_id": self.review.uid})
         with patch.object(Review, "mark_review_complete", return_value=None):
             self.client.post(url, data={"action": "create_report"})
 
@@ -93,7 +93,7 @@ class TestCreateReportView(BaseViewTest):
 
     def test_create_report_calls_mark_review_complete(self):
         """Test that form_valid calls mark_review_complete with user profile."""
-        url = reverse("create-report", kwargs={"pk": self.review.id})
+        url = reverse("create-report", kwargs={"review_id": self.review.uid})
         with patch.object(Review, "mark_review_complete", return_value=None) as mocked:
             self.client.post(url, data={"action": "create_report"})
 
@@ -106,7 +106,7 @@ class TestCreateReportView(BaseViewTest):
 
     def test_create_report_logs_success(self):
         """Test that successful report creation logs info message."""
-        url = reverse("create-report", kwargs={"pk": self.review.id})
+        url = reverse("create-report", kwargs={"review_id": self.review.uid})
         with patch.object(Review, "mark_review_complete", return_value=None):
             with self.assertLogs("CreateReportView", level="INFO") as log_context:
                 self.client.post(url, data={"action": "create_report"})
@@ -117,7 +117,7 @@ class TestCreateReportView(BaseViewTest):
 
     def test_create_report_logs_validation_error(self):
         """Test that ValidationError during report creation logs warning."""
-        url = reverse("create-report", kwargs={"pk": self.review.id})
+        url = reverse("create-report", kwargs={"review_id": self.review.uid})
         with patch.object(Review, "mark_review_complete", side_effect=ValidationError("Test error")):
             with self.assertLogs("CreateReportView", level="WARNING") as log_context:
                 self.client.post(url, data={"action": "create_report"})
@@ -128,27 +128,27 @@ class TestCreateReportView(BaseViewTest):
 
     def test_non_create_report_action_redirects_to_edit_review(self):
         """Test that form_valid without action='create_report' redirects to edit-review."""
-        url = reverse("create-report", kwargs={"pk": self.review.id})
+        url = reverse("create-report", kwargs={"review_id": self.review.uid})
         # Post without action='create_report'
         resp = self.client.post(url, data={}, follow=False)
 
         # Should redirect to edit-review
         self.assertIn(resp.status_code, (302, 303))
-        self.assertEqual(resp.url, reverse("edit-review", kwargs={"pk": self.review.id}))
+        self.assertEqual(resp.url, reverse("edit-review", kwargs={"review_id": self.review.uid}))
 
     def test_different_action_redirects_to_edit_review(self):
         """Test that form_valid with different action value redirects to edit-review."""
-        url = reverse("create-report", kwargs={"pk": self.review.id})
+        url = reverse("create-report", kwargs={"review_id": self.review.uid})
         # Post with different action
         resp = self.client.post(url, data={"action": "save_draft"}, follow=False)
 
         # Should redirect to edit-review
         self.assertIn(resp.status_code, (302, 303))
-        self.assertEqual(resp.url, reverse("edit-review", kwargs={"pk": self.review.id}))
+        self.assertEqual(resp.url, reverse("edit-review", kwargs={"review_id": self.review.uid}))
 
     def test_validation_error_message_includes_custom_prefix(self):
         """Test that ValidationError adds custom error message prefix."""
-        url = reverse("create-report", kwargs={"pk": self.review.id})
+        url = reverse("create-report", kwargs={"review_id": self.review.uid})
         error_message = "Review is not ready"
         with patch.object(Review, "mark_review_complete", side_effect=ValidationError(error_message)):
             resp = self.client.post(url, data={"action": "create_report"}, follow=False)
@@ -159,7 +159,7 @@ class TestCreateReportView(BaseViewTest):
 
     def test_validation_error_returns_form_invalid_response(self):
         """Test that ValidationError returns form_invalid (re-renders form with errors)."""
-        url = reverse("create-report", kwargs={"pk": self.review.id})
+        url = reverse("create-report", kwargs={"review_id": self.review.uid})
         with patch.object(Review, "mark_review_complete", side_effect=ValidationError("Test error")):
             resp = self.client.post(url, data={"action": "create_report"}, follow=False)
 
@@ -176,7 +176,7 @@ class TestCreateReportView(BaseViewTest):
         self.review.last_updated_by = self.assessor
         self.review.save()
 
-        url = reverse("show-report-confirmation", kwargs={"pk": self.review.id})
+        url = reverse("show-report-confirmation", kwargs={"review_id": self.review.uid})
         self.client.force_login(self.user)
         resp = self.client.get(url)
         self.assertEqual(resp.status_code, 200)

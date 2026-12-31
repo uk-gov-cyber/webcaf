@@ -134,7 +134,7 @@ class TipRecommendationsView(BaseTipMixin, UpdateView):
                 "url": reverse(
                     "tip:edit",
                     kwargs={
-                        "pk": self.object.pk,
+                        "tip_id": self.object.uid,
                     },
                 ),
                 "text": "Edit draft TIP",
@@ -174,7 +174,7 @@ class TipRecommendationsView(BaseTipMixin, UpdateView):
             self.logger.info(  # type: ignore [attr-defined]
                 f"User declined to mark remaining other recommendations as reviewed with no action planned for tip {self.object.id}"
             )
-            return redirect("tip:edit", pk=self.object.id)
+            return redirect("tip:edit", tip_id=self.object.uid)
 
         recommendation_type_: RecommendationType = self.kwargs["recommendation_type"]
         # Only other recommendations can be actioned in bulk
@@ -197,7 +197,7 @@ class TipRecommendationsView(BaseTipMixin, UpdateView):
     def get_success_url(self):
         base_url = reverse(
             "tip:recommendations",
-            kwargs={"pk": self.kwargs["pk"], "recommendation_type": self.kwargs["recommendation_type"]},
+            kwargs={"tip_id": self.kwargs["tip_id"], "recommendation_type": self.kwargs["recommendation_type"]},
         )
         query_string = QueryDict(self.request.META.get("QUERY_STRING", "")).urlencode()
         return f"{base_url}?{query_string}" if query_string else base_url
@@ -246,14 +246,15 @@ class TipRecommendationActionView(BaseTipMixin, UpdateView):
                 "url": reverse(
                     "tip:edit",
                     kwargs={
-                        "pk": self.object.pk,
+                        "tip_id": self.object.uid,
                     },
                 ),
                 "text": "Edit draft TIP",
             },
             {
                 "url": reverse(
-                    "tip:recommendations", kwargs={"pk": self.object.pk, "recommendation_type": recommendation_type}
+                    "tip:recommendations",
+                    kwargs={"tip_id": self.object.uid, "recommendation_type": recommendation_type},
                 ),
                 "text": (
                     "Respond to priority recommendation"
@@ -337,10 +338,10 @@ class TipRecommendationActionView(BaseTipMixin, UpdateView):
 
     def form_valid(self, form: RecommendationActionForm):
         self.logger.info(
-            f"Saving recommendation {form.cleaned_data.get('recommendation_id')} action for tip {self.kwargs['pk']}"
+            f"Saving recommendation {form.cleaned_data.get('recommendation_id')} action for tip {self.kwargs['tip_id']}"
         )
         if self.object.is_answers_confirmed:
-            self.logger.info(f"This will reset the answer confirmation for tip {self.kwargs['pk']}")
+            self.logger.info(f"This will reset the answer confirmation for tip {self.kwargs['tip_id']}")
         return super().form_valid(form)
 
     def get_success_url(self) -> str:
@@ -350,13 +351,13 @@ class TipRecommendationActionView(BaseTipMixin, UpdateView):
         if submit_action.endswith("back_to_summary"):
             base_url = reverse(
                 "tip:recommendations",
-                kwargs={"pk": self.kwargs["pk"], "recommendation_type": recommendation_type_},
+                kwargs={"tip_id": self.kwargs["tip_id"], "recommendation_type": recommendation_type_},
             )
         elif submit_action.endswith("next_recommendation"):
             base_url = reverse(
                 "tip:recommendation-action",
                 kwargs={
-                    "pk": self.kwargs["pk"],
+                    "tip_id": self.kwargs["tip_id"],
                     "recommendation_id": self.request.POST.get("next_recommendation"),
                     "recommendation_type": recommendation_type_,
                 },
@@ -365,7 +366,7 @@ class TipRecommendationActionView(BaseTipMixin, UpdateView):
             base_url = reverse(
                 "tip:review-answers",
                 kwargs={
-                    "pk": self.kwargs["pk"],
+                    "tip_id": self.kwargs["tip_id"],
                 },
             )
         else:
@@ -397,7 +398,7 @@ class TipReviewAnswersView(BaseTipMixin, UpdateView):
                 "url": reverse(
                     "tip:edit",
                     kwargs={
-                        "pk": self.object.pk,
+                        "tip_id": self.object.uid,
                     },
                 ),
                 "text": "Edit draft TIP",
@@ -446,7 +447,7 @@ class TipReviewAnswersView(BaseTipMixin, UpdateView):
         if form.cleaned_data["submit_action"] == "yes":
             confirmed_by = SessionUtil.get_current_user_profile(self.request)
             self.logger.info(
-                f"Confirming answers for TIP {self.object.pk} Assessment {self.object.review.assessment.reference}"
+                f"Confirming answers for TIP {self.object.uid} Assessment {self.object.review.assessment.reference}"
             )
             if not confirmed_by:
                 raise ValueError("Cannot confirm answers without submitting user")
@@ -460,7 +461,7 @@ class TipReviewAnswersView(BaseTipMixin, UpdateView):
         return reverse(
             "tip:edit",
             kwargs={
-                "pk": self.object.pk,
+                "tip_id": self.object.uid,
             },
         )
 
@@ -486,7 +487,7 @@ class TipSubmitView(BaseTipMixin, UpdateView):
                 "url": reverse(
                     "tip:edit",
                     kwargs={
-                        "pk": self.object.pk,
+                        "tip_id": self.object.uid,
                     },
                 ),
                 "text": "Edit draft TIP",
@@ -524,7 +525,7 @@ class TipSubmitView(BaseTipMixin, UpdateView):
         return ["organisation_user", "cyber_advisor"]
 
     def get_success_url(self):
-        return reverse("tip:confirmation", kwargs={"pk": self.object.pk})
+        return reverse("tip:confirmation", kwargs={"tip_id ": self.object.uid})
 
 
 class TipSubmissionConfirmationView(BaseTipMixin, DetailView):

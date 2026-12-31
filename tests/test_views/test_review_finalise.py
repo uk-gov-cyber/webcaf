@@ -38,7 +38,7 @@ class FinaliseReviewTests(BaseViewTest):
                 status="completed",
                 review_data={"review_completion": {"review_completed": "yes"}},
             )
-            finalise_review_url = reverse("finalise-review", kwargs={"pk": review.id})
+            finalise_review_url = reverse("finalise-review", kwargs={"review_id": review.uid})
             client, _ = self._login_with_role("assessor", self.org)
             response = client.post(finalise_review_url, follow=True)
 
@@ -54,7 +54,7 @@ class FinaliseReviewTests(BaseViewTest):
     def test_form_invalid_with_incomplete_review(self):
         """Test that an incomplete review cannot be finalised."""
         incomplete_review = Review.objects.create(assessment=self.assessment_ok, status="in_progress")
-        url = reverse("finalise-review", kwargs={"pk": incomplete_review.id})
+        url = reverse("finalise-review", kwargs={"review_id": incomplete_review.uid})
         client, _ = self._login_with_role("assessor", self.org)
         response = client.post(url, follow=True)
 
@@ -77,7 +77,7 @@ class FinaliseReviewTests(BaseViewTest):
                 status="completed",
                 review_data={"review_completion": {"review_completed": "yes"}},
             )
-            finalise_review_url = reverse("finalise-review", kwargs={"pk": review.id})
+            finalise_review_url = reverse("finalise-review", kwargs={"review_id": review.uid})
             client, _ = self._login_with_role("assessor", self.org)
             client.post(finalise_review_url, follow=True)
 
@@ -120,7 +120,7 @@ class FinaliseReviewTests(BaseViewTest):
                 status="completed",
                 review_data={"review_completion": {"review_completed": "yes"}},
             )
-            finalise_review_url = reverse("finalise-review", kwargs={"pk": review.id})
+            finalise_review_url = reverse("finalise-review", kwargs={"review_id": review.uid})
             client, _ = self._login_with_role("assessor", self.org)
             client.post(finalise_review_url, follow=True)
 
@@ -153,7 +153,7 @@ class FinaliseReviewTests(BaseViewTest):
                 status="completed",
                 review_data={"review_completion": {"review_completed": "yes"}},
             )
-            finalise_review_url = reverse("finalise-review", kwargs={"pk": review.id})
+            finalise_review_url = reverse("finalise-review", kwargs={"review_id": review.uid})
             client, _ = self._login_with_role("assessor", self.org)
 
             # Should not raise an exception
@@ -172,7 +172,7 @@ class FinaliseReviewTests(BaseViewTest):
             status="completed",
             review_data={"review_completion": {"review_completed": "yes"}},
         )
-        finalise_review_url = reverse("finalise-review", kwargs={"pk": review.id})
+        finalise_review_url = reverse("finalise-review", kwargs={"review_id": review.uid})
         with patch.object(logging.getLogger(logger_name), "info") as mock_logger:
             client, _ = self._login_with_role("assessor", self.org)
             client.post(finalise_review_url, follow=True)

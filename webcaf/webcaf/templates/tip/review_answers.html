@@ -52,10 +52,10 @@
                 </p>
             {% endif %}
             <p class="govuk-body">
-                <a href="{% url 'tip:view-report' pk=object.id %}?mode=pdf"
+                <a href="{% url 'tip:view-report' tip_id=tip.uid %}?mode=pdf"
                    class="govuk-link govuk-link--no-visited-state"
                    download="UK-OFFICIAL-SENSITIVE-TIP_{{ object.reference }}.pdf">Download draft TIP (PDF)</a><br>
-                <a href="{% url 'tip:view-report' pk=object.id %}?mode=excel"
+                <a href="{% url 'tip:view-report' tip_id=tip.uid %}?mode=excel"
                    class="govuk-link govuk-link--no-visited-state"
                    download="UK-OFFICIAL-SENSITIVE-TIP_{{ object.reference }}.xlsx">Download draft TIP Excel data
                     (XLSX)</a>
@@ -90,7 +90,7 @@
                 </button>
             </form>
             <p class="govuk-body">
-                <a href="{% url 'tip:edit' pk=object.id %}" class="govuk-link">Return to task list</a>
+                <a href="{% url 'tip:edit' tip_id=object.uid %}" class="govuk-link">Return to task list</a>
             </p>
         </div>
     </div>

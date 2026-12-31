@@ -120,15 +120,17 @@ class TestDownloadReportTemplateSelection(TestCase):
                 }
             },
         )
-        url = reverse("show-report", kwargs={"pk": self.peer_review.id, "version": 1})
+        url = reverse("show-report", kwargs={"review_id": self.peer_review.uid, "version": 1})
         response = self.client.get(url)
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Download as PDF")
         self.assertContains(response, "Download data as XLSX")
-        self.assertContains(response, reverse("download-report", kwargs={"pk": self.peer_review.id, "version": 1}))
         self.assertContains(
-            response, reverse("download-excel-report", kwargs={"pk": self.peer_review.id, "version": 1})
+            response, reverse("download-report", kwargs={"review_id": self.peer_review.uid, "version": 1})
+        )
+        self.assertContains(
+            response, reverse("download-excel-report", kwargs={"review_id": self.peer_review.uid, "version": 1})
         )
 
     @freeze_time("2026-06-15 12:00:00")
@@ -144,17 +146,17 @@ class TestDownloadReportTemplateSelection(TestCase):
                 }
             },
         )
-        url = reverse("show-report", kwargs={"pk": self.independent_review.id, "version": 1})
+        url = reverse("show-report", kwargs={"review_id": self.independent_review.uid, "version": 1})
         response = self.client.get(url)
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Download as PDF")
         self.assertContains(response, "Download data as XLSX")
         self.assertContains(
-            response, reverse("download-report", kwargs={"pk": self.independent_review.id, "version": 1})
+            response, reverse("download-report", kwargs={"review_id": self.independent_review.uid, "version": 1})
         )
         self.assertContains(
-            response, reverse("download-excel-report", kwargs={"pk": self.independent_review.id, "version": 1})
+            response, reverse("download-excel-report", kwargs={"review_id": self.independent_review.uid, "version": 1})
         )
 
     def test_report_templates_hide_download_buttons_when_pdf_printing(self):
@@ -265,7 +267,7 @@ class TestDownloadExcelReportView(TestCase):
 
     def test_download_excel_report_peer_review(self):
         """Test downloading Excel report for peer review."""
-        url = reverse("download-excel-report", kwargs={"pk": self.peer_review.id, "version": 1})
+        url = reverse("download-excel-report", kwargs={"review_id": self.peer_review.uid, "version": 1})
         response = self.client.get(url)
 
         # Should return Excel file
@@ -275,7 +277,7 @@ class TestDownloadExcelReportView(TestCase):
 
     def test_download_excel_report_returns_excel_content_type(self):
         """Test that Excel download returns correct content type."""
-        url = reverse("download-excel-report", kwargs={"pk": self.peer_review.id, "version": 1})
+        url = reverse("download-excel-report", kwargs={"review_id": self.peer_review.uid, "version": 1})
         response = self.client.get(url)
 
         self.assertEqual(response["Content-Type"], "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")

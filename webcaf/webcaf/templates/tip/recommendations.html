@@ -141,7 +141,7 @@
                             </button>
                             <a class="govuk-link govuk-!-padding-bottom-5"
                                id="clear-filters-link"
-                               href="{% url 'tip:recommendations' pk=object.id recommendation_type=recommendation_type %}"
+                               href="{% url 'tip:recommendations' tip_id=object.uid recommendation_type=recommendation_type %}"
                                aria-label="Clear filters for recommendations">
                                 Clear filters
                             </a>
@@ -217,7 +217,7 @@
                             {% with query_string="objective="|add:objective|add:"&outcome="|add:outcome|add:"&status="|add:status %}
                                 {% if not recommendation_action %}
                                     <a class="govuk-link"
-                                       href="{% tip_url object.id recommendation.id recommendation_type query_string %}">
+                                       href="{% tip_url object.uid recommendation.id recommendation_type query_string %}">
                                         {% if recommendation_type == 'priority' %}
                                             Add response
                                         {% else %}
@@ -231,14 +231,14 @@
                                                 No action planned
                                             </strong>
                                             <br><br>
-                                            <a href="{% tip_url object.id recommendation.id recommendation_type query_string %}"
+                                            <a href="{% tip_url object.uid recommendation.id recommendation_type query_string %}"
                                                class="govuk-link govuk-link--no-visited-state">Change</a>
                                         {% else %}
                                             <strong class="govuk-tag govuk-tag--blue tip-status-tag">
                                                 Action added
                                             </strong>
                                             <br><br>
-                                            <a href="{% tip_url object.id recommendation.id recommendation_type query_string %}"
+                                            <a href="{% tip_url object.uid recommendation.id recommendation_type query_string %}"
                                                class="govuk-link govuk-link--no-visited-state">
                                                 Change
                                             </a>
@@ -248,7 +248,7 @@
                                             In progress
                                         </strong>
                                         <br><br>
-                                        <a href="{% tip_url object.id recommendation.id recommendation_type query_string %}"
+                                        <a href="{% tip_url object.uid recommendation.id recommendation_type query_string %}"
                                            class="govuk-link govuk-link--no-visited-state">
                                             Continue
                                         </a>
@@ -309,7 +309,7 @@
             {% endif %}
 
             <p class="govuk-body govuk-!-margin-top-6">
-                <a href="{% url 'tip:edit' pk=object.id %}" class="govuk-link">Return to task list</a>
+                <a href="{% url 'tip:edit' tip_id=object.uid %}" class="govuk-link">Return to task list</a>
             </p>
         </div>
     </div>

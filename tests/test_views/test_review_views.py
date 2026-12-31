@@ -247,7 +247,7 @@ class TestReviewModifyLoggingAndAccess(BaseViewTest):
         session.save()
 
     def _post_change(self, label: str, value):
-        url = reverse("edit-review-system", kwargs={"pk": self.review.id, "field_to_change": label})
+        url = reverse("edit-review-system", kwargs={"review_id": self.review.uid, "field_to_change": label})
         resp = self.client.post(url, data={self._map_to_field(label): value}, follow=False)
         self.assertIn(resp.status_code, (302, 303))
 
@@ -314,7 +314,7 @@ class TestReviewModifyLoggingAndAccess(BaseViewTest):
         session.save()
 
         # Attempt to access details for other_review should 404 (queryset filter excludes it)
-        resp = client.get(reverse("edit-review", kwargs={"pk": other_review.id}))
+        resp = client.get(reverse("edit-review", kwargs={"review_id": other_review.uid}))
         self.assertEqual(resp.status_code, 404)
 
     def test_system_and_scope_confirm_marks_completed_and_moves_status(self):
@@ -323,7 +323,7 @@ class TestReviewModifyLoggingAndAccess(BaseViewTest):
 
         # Post confirm action
         resp = self.client.post(
-            reverse("system-and-scope", kwargs={"pk": self.review.id}), data={"action": "confirm"}, follow=False
+            reverse("system-and-scope", kwargs={"review_id": self.review.uid}), data={"action": "confirm"}, follow=False
         )
         self.assertIn(resp.status_code, (302, 303))
 

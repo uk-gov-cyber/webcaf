@@ -1,6 +1,8 @@
 from datetime import date
+from unittest.mock import patch
 
-from django.test import Client
+from django.core.exceptions import PermissionDenied
+from django.test import Client, RequestFactory
 from django.urls import reverse
 from freezegun import freeze_time
 from parameterized import parameterized
@@ -15,6 +17,7 @@ from webcaf.webcaf.models import (
     System,
     UserProfile,
 )
+from webcaf.webcaf.views.assessor.review import SystemAndScopeView
 
 
 # Fixing the time in future so the configuration does not conflict with any existing data in the database.
@@ -330,4 +333,91 @@ class TestReviewModifyLoggingAndAccess(BaseViewTest):
         # Reload and verify
         self.review.refresh_from_db()
         self.assertTrue(self.review.is_system_and_scope_completed)
+        self.assertEqual(self.review.status, "in_progress")
+
+        # Confirming again when already in_progress keeps status in_progress
+        resp_again = self.client.post(
+            reverse("system-and-scope", kwargs={"pk": self.review.id}), data={"action": "confirm"}, follow=False
+        )
+        self.assertIn(resp_again.status_code, (302, 303))
+
+    def test_review_detail_system_and_scope_and_edit_system_get_views(self):
+        # ReviewDetailView GET
+        resp_detail = self.client.get(reverse("edit-review", kwargs={"pk": self.review.id}))
+        self.assertEqual(resp_detail.status_code, 200)
+        self.assertEqual(resp_detail.context["current_assessment_period"], self.period)
+        self.assertTrue(len(resp_detail.context["objectives"]) > 0)
+
+        # SystemAndScopeView GET
+        resp_scope = self.client.get(reverse("system-and-scope", kwargs={"pk": self.review.id}))
+        self.assertEqual(resp_scope.status_code, 200)
+        self.assertIn("System details", resp_scope.context["summary"])
+        self.assertIn("Review details", resp_scope.context["summary"])
+
+        # SystemAndScopeView denies access when profile org does not match assessment org
+        other_org = Organisation.objects.get(name="Large organisation")
+        other_profile = UserProfile.objects.filter(organisation=other_org).first()
+        view = SystemAndScopeView()
+        view.object = self.review
+        view.request = RequestFactory().get("/")
+        with (
+            patch(
+                "webcaf.webcaf.views.assessor.review.SessionUtil.get_current_user_profile", return_value=other_profile
+            ),
+            self.assertRaises(PermissionDenied),
+        ):
+            view.get_context_data(object=self.review)
+
+        # EditReviewSystemView GET
+        resp_edit_get = self.client.get(
+            reverse("edit-review-system", kwargs={"pk": self.review.id, "field_to_change": "Corporate services"})
+        )
+        self.assertEqual(resp_edit_get.status_code, 200)
+        self.assertEqual(resp_edit_get.context["field_name"], "corporate_services")
+
+        # EditReviewSystemView POST with "other" and empty corporate_services_other triggers validation error
+        resp_other_err = self.client.post(
+            reverse("edit-review-system", kwargs={"pk": self.review.id, "field_to_change": "Corporate services"}),
+            data={"corporate_services": ["other"], "corporate_services_other": ""},
+        )
+        self.assertEqual(resp_other_err.status_code, 200)
+        self.assertIn("corporate_services_other", resp_other_err.context["form"].errors)
+
+        # EditReviewSystemView POST with unchanged value does not append a duplicate action record
+        self.system.system_type = "is_critical_for_day_to_day_operations"
+        self.system.save()
+        before_count = len(self.review.get_assessor_response().get("assessor_actions", {}).get("records", []))
+        self._post_change("System description", "is_critical_for_day_to_day_operations")
+        self.review.refresh_from_db()
+        after_count = len(self.review.get_assessor_response().get("assessor_actions", {}).get("records", []))
+        self.assertEqual(before_count, after_count)
+
+    def test_reopen_review_view_get_invalid_and_valid_post(self):
+        reopen_url = reverse("reopen-review", kwargs={"pk": self.review.id})
+
+        # GET renders reopen confirmation template with breadcrumbs
+        resp_get = self.client.get(reopen_url)
+        self.assertEqual(resp_get.status_code, 200)
+        self.assertEqual(resp_get.context["breadcrumbs"][-1]["text"], "Open current review")
+
+        # POST on incomplete review returns form error
+        resp_invalid = self.client.post(reopen_url)
+        self.assertEqual(resp_invalid.status_code, 200)
+        self.assertIn(
+            "You cannot edit a review that has not been completed.",
+            resp_invalid.context["form"].non_field_errors(),
+        )
+
+        # Mark review complete (not finalised) -> POST reopens to in_progress
+        self.review.status = "in_progress"
+        self.review.mark_review_complete(self.profile)
+        self.review.save()
+
+        resp_reopen = self.client.post(reopen_url)
+        self.assertRedirects(
+            resp_reopen,
+            reverse("edit-review", kwargs={"pk": self.review.id}),
+            fetch_redirect_response=False,
+        )
+        self.review.refresh_from_db()
         self.assertEqual(self.review.status, "in_progress")

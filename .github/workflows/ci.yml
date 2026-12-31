@@ -45,12 +45,32 @@ jobs:
           uv run pre-commit run --all-files
 
       # The manifest static storage needs collected files when tests render templates
-      - name: Run unit tests
+      - name: Run unit tests with coverage
         env:
           ENVIRONMENT: local
         run: |
           uv run ./manage.py collectstatic --noinput
-          uv run ./manage.py test -v 2
+          uv run pytest
+
+      - name: Publish coverage summary
+        if: always()
+        run: |
+          if [ -f .coverage ]; then
+            TOTAL=$(uv run coverage report --format=total --fail-under=0)
+            {
+              echo "## Test Coverage: ${TOTAL}%"
+              echo ""
+              uv run coverage report --format=markdown --fail-under=0
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload test and coverage reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-and-coverage-reports
+          path: reports
+          if-no-files-found: ignore
 
   feature-tests:
     name: Feature tests

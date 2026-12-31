@@ -1,0 +1,23 @@
+[run]
+branch = True
+source =
+    webcaf
+omit =
+    */migrations/*
+    */tests/*
+    */test/*
+    */test_*.py
+    */*_tests.py
+    */settings/*
+    */__init__.py
+    */manage.py
+    */wsgi.py
+    */asgi.py
+
+[report]
+exclude_lines:
+   pragma: no cover
+   @(abc\.)?abstractmethod
+show_missing = True
+skip_covered = True
+fail_under = 88

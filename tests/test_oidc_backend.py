@@ -46,6 +46,15 @@ class OIDCBackendIntegrationTest(TestCase):
         self.assertEqual(list(filtered), [existing])
         self.assertEqual(User.objects.filter(email__iexact=CLAIMS["email"]).count(), 1)
 
+    def test_filter_users_by_claims_returns_empty_when_email_missing(self):
+        """filter_users_by_claims returns an empty queryset when claims have no email."""
+        User.objects.create_user(username=CLAIMS["email"], email=CLAIMS["email"], is_staff=False)
+
+        claims_without_email = {**CLAIMS, "email": ""}
+        filtered = self.backend.filter_users_by_claims(claims_without_email)
+
+        self.assertFalse(filtered.exists())
+
     def test_update_user_syncs_first_and_last_name(self):
         """update_user overwrites first/last name from claims."""
         user = User.objects.create_user(

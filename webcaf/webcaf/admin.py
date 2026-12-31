@@ -1373,6 +1373,7 @@ class TipAdminForm(JsonDataAdminForm):
 @admin.register(Tip)
 class TipAdmin(OptionalFieldsAdminMixin, SimpleHistoryAdmin):
     form = TipAdminForm
+    logger = logging.getLogger("TipAdmin")
     exclude = ("status",)
     search_fields = [
         "assessment_system_name",

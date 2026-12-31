@@ -8,6 +8,7 @@ This module contains tests for the review view classes, specifically:
 
 import json
 from pathlib import Path
+from unittest.mock import patch
 
 from django.template.loader import render_to_string
 from django.test import Client, RequestFactory, TestCase
@@ -156,6 +157,30 @@ class TestDownloadReportTemplateSelection(TestCase):
         self.assertContains(
             response, reverse("download-excel-report", kwargs={"pk": self.independent_review.id, "version": 1})
         )
+
+    @freeze_time("2026-06-15 12:00:00")
+    def test_download_report_pdf_returns_pdf_response(self):
+        """DownloadReport renders PDF and returns application/pdf response."""
+        Configuration.objects.get_or_create(
+            name="25/26 test",
+            defaults={
+                "config_data": {
+                    "current_assessment_period": "25/26",
+                    "assessment_period_end": "31 August 2026 11:59pm",
+                    "default_framework": "caf32",
+                }
+            },
+        )
+        url = reverse("download-report", kwargs={"pk": self.independent_review.id, "version": 1})
+        with patch("weasyprint.HTML") as mock_html:
+            mock_html.return_value.write_pdf.return_value = b"%PDF-1.4 review"
+            response = self.client.get(url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "application/pdf")
+        self.assertIn("UK-OFFICIAL-SENSITIVE-", response["Content-Disposition"])
+        self.assertIn(".pdf", response["Content-Disposition"])
+        self.assertEqual(response.content, b"%PDF-1.4 review")
 
     def test_report_templates_hide_download_buttons_when_pdf_printing(self):
         """Download buttons are omitted when rendering report templates for PDF output."""

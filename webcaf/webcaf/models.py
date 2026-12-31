@@ -34,7 +34,7 @@ from webcaf.webcaf.utils.references import generate_reference
 # Set up a logger for any Notify errors
 logger = logging.getLogger(__name__)
 
-if typing.TYPE_CHECKING:
+if typing.TYPE_CHECKING:  # pragma: no cover
     # For historical review data type checking
     class HistoricalReview:
         review_type: str

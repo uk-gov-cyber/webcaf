@@ -14,8 +14,10 @@ These cover:
 """
 
 from datetime import datetime
+from unittest.mock import patch
 
 from django.contrib.auth.models import User
+from django.http import HttpResponse
 from django.template.loader import render_to_string
 from django.test import Client, RequestFactory
 from django.urls import reverse
@@ -1057,3 +1059,200 @@ class TestTipReportView(TipViewsSetupMixin, BaseViewTest):
 
         self.assertNotIn("Download as PDF", html)
         self.assertNotIn("Download data as XLSX", html)
+
+    def test_tip_report_download_modes_and_historical_breadcrumb(self):
+        client, _ = _login_with_role(self, "organisation_lead")
+        url = reverse("tip:view-report", kwargs={"pk": self.tip.id})
+
+        with (
+            patch(
+                "webcaf.webcaf.tip.util.RecommendationService.render_pdf",
+                return_value=HttpResponse(b"%PDF", content_type="application/pdf"),
+            ) as mock_pdf,
+            patch(
+                "webcaf.webcaf.tip.util.RecommendationService.render_excel",
+                return_value=HttpResponse(b"XLSX", content_type="application/octet-stream"),
+            ) as mock_excel,
+            patch(
+                "webcaf.webcaf.tip.util.RecommendationService.render_template",
+                return_value=HttpResponse(b"TMPL", content_type="application/octet-stream"),
+            ) as mock_template,
+        ):
+            self.assertEqual(client.get(f"{url}?mode=pdf").content, b"%PDF")
+            self.assertEqual(client.get(f"{url}?mode=excel").content, b"XLSX")
+            self.assertEqual(client.get(f"{url}?mode=template").content, b"TMPL")
+            mock_pdf.assert_called_once()
+            mock_excel.assert_called_once()
+            mock_template.assert_called_once()
+
+        # Previous assessment period uses back link to historical-assessments
+        self.assessment.assessment_period = "48/49"
+        self.assessment.save()
+        resp_hist = client.get(url)
+        self.assertEqual(resp_hist.status_code, 200)
+        self.assertEqual(resp_hist.context["breadcrumbs"][0]["url"], reverse("historical-assessments"))
+
+
+@freeze_time("2050-01-15 10:00:00")
+class TestTipIndexReviewSubmitAndConfirmationViews(TipViewsSetupMixin, BaseViewTest):
+    """Integration tests for TipIndexView, TipReviewAnswersView, TipSubmitView, and TipSubmissionConfirmationView."""
+
+    def setUp(self):
+        self._seed_review()
+
+    def _complete_all_recommendations(self, profile: UserProfile):
+        for rec in self._priority_recs:
+            self.tip.set_recommendation_action(
+                RecommendationAction(
+                    action_type="action_not_planned",
+                    action_details={"action_not_planned_reason": "Accepted risk"},
+                    actioned_time=datetime.now().isoformat(),
+                    actioned_by=profile.user.id,
+                    recommendation_category="priority",
+                    recommendation_id=rec.id,
+                    recommendation_reviewed="yes",
+                )
+            )
+        for rec in self._other_recs:
+            self.tip.set_recommendation_action(
+                RecommendationAction(
+                    action_type="action_not_planned",
+                    action_details={"action_not_planned_reason": "Accepted risk"},
+                    actioned_time=datetime.now().isoformat(),
+                    actioned_by=profile.user.id,
+                    recommendation_category="other",
+                    recommendation_id=rec.id,
+                    recommendation_reviewed="yes",
+                )
+            )
+        self.tip.save()
+
+    def test_tip_index_filters_previous_assessments_setting(self):
+        client, _ = _login_with_role(self, "organisation_lead")
+        url = reverse("tip:list")
+
+        # Current period tip is listed
+        resp = client.get(url)
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn(self.tip, resp.context["tips"])
+
+        # Move assessment to previous period -> hidden when filter_previous_assessments is True
+        self.assessment.assessment_period = "48/49"
+        self.assessment.save()
+        resp_filtered = client.get(url)
+        self.assertNotIn(self.tip, resp_filtered.context["tips"])
+
+        # Visible when filter_previous_assessments is False
+        site_settings = Settings.get_instance()
+        site_settings.filter_previous_assessments = False
+        site_settings.save()
+        resp_unfiltered = client.get(url)
+        self.assertIn(self.tip, resp_unfiltered.context["tips"])
+
+    def test_tip_review_answers_get_and_post_flows(self):
+        lead_client, lead_profile = _login_with_role(self, "organisation_lead")
+        self._complete_all_recommendations(lead_profile)
+        url = reverse("tip:review-answers", kwargs={"pk": self.tip.id})
+
+        # Non-lead (cyber_advisor) can view but cannot edit
+        ca_client, _ = _login_with_role(self, "cyber_advisor")
+        resp_ca = ca_client.get(url)
+        self.assertEqual(resp_ca.status_code, 200)
+        self.assertFalse(resp_ca.context["object"].can_edit)
+
+        # Lead gets editable object
+        resp_get = lead_client.get(url)
+        self.assertEqual(resp_get.status_code, 200)
+        self.assertTrue(resp_get.context["object"].can_edit)
+
+        # Submitting "no" redirects back to edit without confirming
+        resp_no = lead_client.post(url, data={"submit_action": "no"})
+        self.assertRedirects(resp_no, reverse("tip:edit", kwargs={"pk": self.tip.id}), fetch_redirect_response=False)
+        self.tip.refresh_from_db()
+        self.assertEqual(self.tip.status, TipStatus.IN_PROGRESS)
+
+        # Submitting "yes" confirms answers
+        resp_yes = lead_client.post(url, data={"submit_action": "yes"})
+        self.assertRedirects(resp_yes, reverse("tip:edit", kwargs={"pk": self.tip.id}), fetch_redirect_response=False)
+        self.tip.refresh_from_db()
+        self.assertEqual(self.tip.status, TipStatus.ANSWERS_CONFIRMED)
+        self.assertTrue(self.tip.is_answers_confirmed)
+
+        # Re-saving a recommendation action while ANSWERS_CONFIRMED logs reset and supports back_to_answers / invalid submit_action
+        rec = self._priority_recs[0]
+        action_url = reverse(
+            "tip:recommendation-action",
+            kwargs={"pk": self.tip.id, "recommendation_type": "priority", "recommendation_id": rec.id},
+        )
+        post_payload = {
+            "recommendation_category": "priority",
+            "recommendation_id": rec.id,
+            "recommendation_actioned": "action_not_planned",
+            "action_not_planned_reason": "Still accepted",
+            "recommendation_reviewed": "yes",
+            "submit_action": "validate_and_back_to_answers",
+        }
+        resp_action = lead_client.post(action_url, data=post_payload)
+        self.assertRedirects(resp_action, url, fetch_redirect_response=False)
+
+        from webcaf.webcaf.tip.views import TipRecommendationActionView
+
+        action_view = TipRecommendationActionView()
+        action_view.kwargs = {"pk": self.tip.id, "recommendation_type": "priority"}
+        action_view.request = RequestFactory().post(action_url, data={"submit_action": "unexpected_action"})
+        with self.assertRaises(ValueError):
+            action_view.get_success_url()
+
+    def test_tip_review_answers_form_valid_raises_without_profile(self):
+        from webcaf.webcaf.tip.views import TipReviewAnswersView
+
+        view = TipReviewAnswersView()
+        view.object = self.tip
+        view.request = RequestFactory().post("/")
+        fake_form = type("F", (), {"cleaned_data": {"submit_action": "yes"}})()
+        with (
+            patch("webcaf.webcaf.tip.views.SessionUtil.get_current_user_profile", return_value=None),
+            self.assertRaises(ValueError),
+        ):
+            view.form_valid(fake_form)  # type: ignore[arg-type]
+
+    def test_tip_submit_and_confirmation_views(self):
+        lead_client, lead_profile = _login_with_role(self, "organisation_lead")
+        submit_url = reverse("tip:submit", kwargs={"pk": self.tip.id})
+
+        # Before ready to submit -> 403 PermissionDenied
+        self.assertEqual(lead_client.get(submit_url).status_code, 403)
+
+        # Complete all recommendations and confirm answers
+        self._complete_all_recommendations(lead_profile)
+        self.tip = Tip.objects.get(pk=self.tip.pk)
+        self.tip.confirm_answers({"confirmed_by": lead_profile.user.id})
+        self.tip.save()
+
+        # Read-only role cannot access submit page for editing
+        ca_client, _ = _login_with_role(self, "cyber_advisor")
+        resp_ca = ca_client.get(submit_url)
+        self.assertEqual(resp_ca.status_code, 200)
+
+        # Lead GET renders submit form
+        resp_get = lead_client.get(submit_url)
+        self.assertEqual(resp_get.status_code, 200)
+
+        # POST without confirm=True triggers validation error
+        resp_unconfirmed = lead_client.post(submit_url, data={"confirm": "", "confirm_lgd": ""})
+        self.assertEqual(resp_unconfirmed.status_code, 200)
+        self.assertIn("confirm", resp_unconfirmed.context["form"].errors)
+
+        # POST with confirm=True submits TIP and redirects to confirmation page
+        with patch("webcaf.webcaf.models.send_notify_email"):
+            resp_submit = lead_client.post(submit_url, data={"confirm": "on", "confirm_lgd": "on"})
+        confirmation_url = reverse("tip:confirmation", kwargs={"pk": self.tip.id})
+        self.assertRedirects(resp_submit, confirmation_url, fetch_redirect_response=False)
+
+        self.tip.refresh_from_db()
+        self.assertEqual(self.tip.status, TipStatus.REVIEW)
+
+        # Confirmation view renders 200
+        resp_conf = lead_client.get(confirmation_url)
+        self.assertEqual(resp_conf.status_code, 200)
+        self.assertEqual(resp_conf.context["current_profile"], lead_profile)

@@ -3,11 +3,13 @@ from unittest.mock import patch
 
 import pytest
 from django.contrib.auth.models import User
-from django.test import Client, override_settings
+from django.core.exceptions import PermissionDenied
+from django.test import Client, RequestFactory, override_settings
 from django.urls import reverse
 
 from tests.test_views.base_view_test import BaseViewTest
-from webcaf.webcaf.models import Settings, UserProfile
+from webcaf.webcaf.models import Organisation, Settings, UserProfile
+from webcaf.webcaf.views.user_profiles import RemoveUserProfileView, UserProfilesView
 
 
 @pytest.mark.django_db
@@ -434,3 +436,102 @@ class TestUserProfileView(BaseViewTest):
             self.test_organisation.default_email_recipients(include_gov_assure=False),
             [self.org_lead_user.email, self.cyber_advisor_user.email],
         )
+
+    def test_user_profiles_list_and_permission_denied(self):
+        resp = self.client.get(reverse("view-profiles"))
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.context["current_profile"], self.org_lead_profile)
+
+        view = UserProfilesView()
+        view.request = RequestFactory().get("/")
+        with (
+            patch(
+                "webcaf.webcaf.views.user_profiles.SessionUtil.get_current_user_profile",
+                return_value=self.org_lead_profile,
+            ),
+            patch(
+                "webcaf.webcaf.views.user_profiles.PermissionUtil.current_user_can_view_users",
+                return_value=False,
+            ),
+            self.assertRaises(PermissionDenied),
+        ):
+            view.get_context_data()
+
+    def test_edit_nonexistent_profile_and_confirm_and_create_change_flows(self):
+        # Non-existent profile UID returns None from get_object and still renders form
+        resp_missing = self.client.get(reverse("edit-profile", kwargs={"user_profile_uid": uuid.uuid4()}))
+        self.assertEqual(resp_missing.status_code, 200)
+
+        # Submitting edit without 'action' renders the confirmation screen
+        resp_confirm_screen = self.client.post(
+            reverse("edit-profile", kwargs={"user_profile_uid": self.target_profile.uid}),
+            data={
+                "email": self.target_user.email,
+                "role": "organisation_lead",
+                "first_name": "Test",
+                "last_name": "User",
+            },
+        )
+        self.assertEqual(resp_confirm_screen.status_code, 200)
+        self.assertIn("users/user-confirm.html", [t.name for t in resp_confirm_screen.templates])
+
+        # CreateUserProfileView with action='change' clears errors and re-renders form
+        resp_create_change = self._create_profile(action="change")
+        self.assertEqual(resp_create_change.status_code, 200)
+        self.assertIn("users/user.html", [t.name for t in resp_create_change.templates])
+
+    def test_create_or_skip_user_profile_view(self):
+        url = reverse("create-or-skip-new-profile")
+        self.assertEqual(self.client.get(url).status_code, 200)
+
+        resp_yes = self.client.post(url, data={"add_new_user": "yes"})
+        self.assertRedirects(resp_yes, reverse("create-new-profile"), fetch_redirect_response=False)
+
+        resp_no = self.client.post(url, data={"add_new_user": "no"})
+        self.assertRedirects(resp_no, reverse("my-account"), fetch_redirect_response=False)
+
+    def test_remove_user_profile_view_flows(self):
+        url = reverse("remove-profile", kwargs={"user_profile_uid": self.target_profile.uid})
+
+        # GET existing profile
+        resp_get = self.client.get(url)
+        self.assertEqual(resp_get.status_code, 200)
+        self.assertEqual(resp_get.context["object"], self.target_profile)
+
+        # POST with invalid form (missing action) redirects to view-profiles
+        resp_invalid = self.client.post(url, data={})
+        self.assertRedirects(resp_invalid, reverse("view-profiles"), fetch_redirect_response=False)
+
+        # POST with non-confirm action redirects without deleting
+        resp_cancel = self.client.post(url, data={"action": "cancel"})
+        self.assertRedirects(resp_cancel, reverse("view-profiles"), fetch_redirect_response=False)
+        self.assertTrue(UserProfile.objects.filter(pk=self.target_profile.pk).exists())
+
+        # POST confirm when PermissionUtil denies deletion -> 403
+        with patch(
+            "webcaf.webcaf.views.user_profiles.PermissionUtil.current_user_can_delete_user",
+            return_value=False,
+        ):
+            self.assertEqual(self.client.post(url, data={"action": "confirm"}).status_code, 403)
+
+        # POST confirm for a profile belonging to another organisation -> 403
+        other_org = Organisation.objects.get(name="Large organisation")
+        other_user = User.objects.create_user(username="other_del@example.com", email="other_del@example.com")
+        other_profile = UserProfile.objects.create(user=other_user, organisation=other_org, role="organisation_user")
+        other_url = reverse("remove-profile", kwargs={"user_profile_uid": other_profile.uid})
+        self.assertEqual(self.client.post(other_url, data={"action": "confirm"}).status_code, 403)
+
+        # POST confirm for own org profile -> deletes profile and redirects
+        resp_delete = self.client.post(url, data={"action": "confirm"})
+        self.assertRedirects(resp_delete, reverse("view-profiles"), fetch_redirect_response=False)
+        self.assertFalse(UserProfile.objects.filter(pk=self.target_profile.pk).exists())
+
+        # get_object without current profile raises PermissionDenied
+        view = RemoveUserProfileView()
+        view.request = RequestFactory().get("/")
+        view.kwargs = {"user_profile_uid": other_profile.uid}
+        with (
+            patch("webcaf.webcaf.views.user_profiles.SessionUtil.get_current_user_profile", return_value=None),
+            self.assertRaises(PermissionDenied),
+        ):
+            view.get_object()

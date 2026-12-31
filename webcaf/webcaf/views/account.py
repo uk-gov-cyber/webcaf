@@ -49,6 +49,9 @@ class AccountView(LoginRequiredMixin, TemplateView):
                 system__organisation=data["current_profile"].organisation,
                 status__in=["draft", "submitted"],
             )
+            if current_profile.role not in ["cyber_advisor", "organisation_lead"]:
+                assessment_queryset = assessment_queryset.filter(system__assigned_users__user_profile=current_profile)
+
             if Settings.get_instance().filter_previous_assessments:
                 assessment_queryset = assessment_queryset.filter(
                     assessment_period=current_config.get_current_assessment_period(),

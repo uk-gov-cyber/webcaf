@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Manage user - {{ user.first_name }} {{ block.super }}{% endblock %}
+{% block content %}
+  {% if user_doesnt_exist %}
+    <div class="govuk-grid-row">
+      <div class="govuk-grid-column-two-thirds">
+        {% include "partials/error_banner.html" %}
+      </div>
+    </div>
+  {% endif %}
+  <form action="" method="post">
+    {% csrf_token %}
+    <div class="govuk-grid-row">
+      <div class="govuk-grid-column-two-thirds">
+        <div class="govuk-form-group">
+          <fieldset class="govuk-fieldset">
+
+            <legend class="govuk-fieldset__legend govuk-fieldset__legend--l">
+              Systems assigned to user {{ userprofile.user.first_name }} {{ userprofile.user.last_name }} - {{ userprofile.get_role_display }}
+            </legend>
+
+            <div class="govuk-hint">
+              Select all the systems this user should have access to.
+              The latest assessment information is shown alongside
+              each system.
+            </div>
+            <div class="govuk-checkboxes" data-module="govuk-checkboxes">
+              {% for checkbox in form.systems %}
+                <div class="govuk-checkboxes__item">
+                  {{ checkbox.tag }}
+                  <label
+                      class="govuk-label govuk-checkboxes__label"
+                      for="{{ checkbox.id_for_label }}"
+                  >
+                    {{ checkbox.choice_label }}
+                  </label>
+
+                </div>
+
+              {% endfor %}
+
+            </div>
+
+          </fieldset>
+        </div>
+        <button type="submit" class="govuk-button" data-module="govuk-button" data-govuk-button-init="">
+          Continue
+        </button>
+      </div>
+    </div>
+  </form>
+{% endblock %}

@@ -6,12 +6,13 @@ from django.conf import settings
 from django.core.exceptions import PermissionDenied
 from django.db.models import QuerySet
 from django.db.transaction import atomic
+from django.forms.models import ModelForm
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.generic import DeleteView, FormView, UpdateView
 
 from webcaf.webcaf.forms.general import NextActionForm
-from webcaf.webcaf.forms.user_profile import UserProfileForm
+from webcaf.webcaf.forms.user_profile import UserProfileForm, UserSystemsForm
 from webcaf.webcaf.models import UserProfile
 from webcaf.webcaf.notification import send_notify_email
 from webcaf.webcaf.utils import mask_email
@@ -54,8 +55,10 @@ class UserProfileView(UserRoleCheckMixin, UpdateView):
     template_name = "users/user.html"
     login_url = "/oidc/authenticate/"
     success_url = "/view-profiles/"
-    form_class = UserProfileForm
     logger = logging.getLogger("UserProfileView")
+
+    def get_form_class(self) -> type[ModelForm]:
+        return UserProfileForm
 
     def get_allowed_roles(self) -> list[str]:
         return ["cyber_advisor", "organisation_lead"]
@@ -286,3 +289,30 @@ class RemoveUserProfileView(UserRoleCheckMixin, DeleteView):
 
     def form_invalid(self, form):
         return redirect(reverse("view-profiles"))
+
+
+class UserProfileSystemsView(UserProfileView):
+    template_name = "users/user_profile_systems.html"
+    form_class = UserSystemsForm
+
+    def get_context_data(self, **kwargs):
+        data = super().get_context_data(**kwargs)
+        data["breadcrumbs"] = [
+            {
+                "url": reverse("my-account"),
+                "text": "My account",
+            },
+            {
+                "url": reverse("view-profiles"),
+                "text": "View users",
+            },
+            {"text": "Assign systems"},
+        ]
+        return data
+
+    def get_user_profile(self):
+        return UserProfile.objects.get(uid=self.kwargs["user_profile_uid"])
+
+    def form_valid(self, form):
+        form.cleaned_data["action"] = "continue"
+        return super().form_valid(form)
